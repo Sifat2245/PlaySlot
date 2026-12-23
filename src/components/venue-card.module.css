@@ -1,0 +1,286 @@
+.card {
+  container-type: inline-size;
+  display: grid;
+  gap: 26px;
+  background: white;
+  color: var(--color-navy);
+  border: 1px solid #e0e6eb;
+  border-radius: 14px;
+  padding: clamp(16px, 1.65vw, 24px);
+  box-shadow:
+    0 2px 4px #0014280a,
+    0 1px 2px #00142808;
+  font: 400 15px/1.4 var(--font-sans);
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card[data-selected="true"] {
+  border-color: #92bd16;
+  box-shadow: 0 0 0 1px #92bd16;
+}
+.header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+.cover {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 1px 5px #00142829;
+}
+.card .identity h2 {
+  font: 600 clamp(18px, 2.4cqw, 22px)/1.25 var(--font-sans);
+  margin: 0;
+  text-transform: none;
+}
+.details,
+.details span,
+.badges,
+.pill,
+.actions > :is(button, a) {
+  display: flex;
+  align-items: center;
+}
+.details {
+  flex-wrap: wrap;
+  gap: 5px 17px;
+  margin-top: 6px;
+  color: #53657a;
+  font-size: 14px;
+}
+.details span {
+  gap: 6px;
+}
+.details svg,
+.pill svg,
+.actions > :is(a, button) svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.badges {
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.pill {
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 600;
+  border: 1px solid #dce4ec;
+  border-radius: 30px;
+  padding: 5px 11px;
+  gap: 5px;
+  background: #f6f8fb;
+  color: #40526a;
+}
+.pill[data-tone="positive"] {
+  border-color: #b2e5d0;
+  background: #eefcf4;
+  color: #077348;
+}
+.pill[data-tone="negative"] {
+  border-color: #fac8cc;
+  background: #fff4f5;
+  color: #aa2633;
+}
+.pill[data-tone="gold"] {
+  border-color: #f2ddab;
+  background: #fff9ef;
+  color: #815009;
+}
+.pill svg {
+  width: 14px;
+  height: 14px;
+}
+.metrics {
+  display: flex;
+  align-items: center;
+}
+.metrics > div {
+  flex: 1;
+  display: grid;
+  justify-content: center;
+  min-width: 0;
+  position: relative;
+  padding-left: 52px;
+}
+.metrics > div + div {
+  border-left: 1px solid #e1e6ec;
+}
+.metrics dt {
+  grid-row: 2;
+  color: #53657a;
+  font-weight: 500;
+  font-size: 14px;
+  position: relative;
+}
+.metrics dt svg {
+  position: absolute;
+  left: -54px;
+  bottom: 3px;
+  border-radius: 10px;
+  border: 1px solid #dfe6e9;
+  box-shadow: 0 2px 4px #00142810;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  color: var(--color-olive);
+}
+.metrics dd {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.actions > :is(button, a) {
+  justify-content: center;
+  gap: 8px;
+  color: #30435b;
+  background: #f3f5f7;
+  border: 1px solid #e4e9ed;
+  min-height: 44px;
+  font: 500 14px/1.25 var(--font-sans);
+  padding: 8px;
+  border-radius: 8px;
+  text-align: center;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    border-color 0.16s;
+}
+.actions > :is(button, a):is(:hover, :focus-visible) {
+  color: var(--color-navy);
+  background: #edf7d6;
+  border-color: #9dc945;
+}
+.actions [data-primary="true"] {
+  color: var(--color-navy);
+  background: var(--color-lime-brand);
+  border-color: transparent;
+}
+.actions [data-primary="true"]:hover {
+  background: var(--color-lime-hover);
+}
+.actions [data-danger="true"]:is(:hover, :focus-visible) {
+  color: #ad2635;
+  border-color: #fdb9c1;
+  background: #fff0f1;
+}
+.actions > button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@container (max-width:940px) {
+  .actions:has(> :nth-child(5)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width:660px) {
+  .header {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+  .cover {
+    width: 50px;
+    height: 50px;
+  }
+  .badges {
+    grid-column: 1/-1;
+    justify-content: start;
+  }
+  .details {
+    font-size: 13px;
+    column-gap: 12px;
+  }
+  .metrics dd {
+    font-size: 22px;
+  }
+  .metrics dt {
+    font-size: 13px;
+  }
+  .actions:has(> :nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .actions {
+    gap: 7px;
+  }
+  .actions > :is(button, a) {
+    font-size: 13px;
+    gap: 6px;
+    padding-inline: 5px;
+  }
+}
+@container (max-width:410px) {
+  .metrics > div {
+    padding-left: 0;
+    text-align: center;
+  }
+  .metrics dt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .metrics dt svg {
+    position: static;
+    width: 15px;
+    height: 15px;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .metrics dd {
+    font-size: 20px;
+  }
+}
+@media (max-width: 690px) {
+  .card {
+    gap: 18px;
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .actions > :is(button, a) {
+    transition: none;
+  }
+}
+.card[data-selected] {
+  gap: 14px;
+  padding: 15px;
+}
+.card[data-selected] .cover {
+  width: 48px;
+  height: 48px;
+}
+.card[data-selected] .actions > :is(button, a) {
+  min-height: 44px;
+}
+.identity h2 button {
+  text-align: left;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.identity h2 button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.header button:hover .cover {
+  border-color: var(--color-lime-brand);
+}

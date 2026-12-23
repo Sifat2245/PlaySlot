@@ -1,3 +1,4 @@
+import { clockTime, minutes } from "./date-time";
 import type { PlayerBooking } from "@/types/player";
 
 export const money = (amount: number) => "৳" + amount.toLocaleString("en-US");
@@ -9,11 +10,12 @@ export function displayDate(date: string) {
     timeZone: "UTC",
   });
 }
-export function slotTime(start: string) {
-  const hour = Number(start.slice(0, 2));
-  const format = (h: number) =>
-    `${h % 12 || 12}:${start.slice(3)} ${h % 24 >= 12 ? "PM" : "AM"}`;
-  return format(hour) + " – " + format(hour + 1);
+export function slotTime(start: string, duration: number) {
+  function format(time: string) {
+    const hour = Number(time.slice(0, 2));
+    return (hour % 12 || 12) + time.slice(2) + (hour >= 12 ? " PM" : " AM");
+  }
+  return format(start) + " – " + format(clockTime(minutes(start) + duration));
 }
 export const startTime = (b: PlayerBooking) =>
   Date.parse(b.date + "T" + b.start + ":00+06:00");

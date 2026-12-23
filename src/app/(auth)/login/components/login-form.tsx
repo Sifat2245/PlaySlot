@@ -1,17 +1,56 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import styles from "../../auth.module.css";
+import { Store, UserRound, Check, ShieldCheck } from "lucide-react";
+import { demoAccount } from "@/lib/demo-account";
+import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePreviewForm } from "../../components/use-preview-form";
 import type { LoginValues } from "@/types/auth";
 import { Field, Submit, emailRules } from "../../components/fields";
 
 export default function LoginForm() {
-  const router = useRouter();
+  const [role, setRole] = useState<"player" | "owner" | "admin">("player");
+  const session = useMutation({
+    mutationFn: () => demoAccount({ action: "login", role }),
+  });
   const { register, errors, submit, isReady } = usePreviewForm<LoginValues>(
-    () => router.push("/dashboard/player"),
+    () => session.mutate(),
   );
   return (
     <form method="post" noValidate onSubmit={submit}>
+      <fieldset className={styles.field}>
+        <legend className="sr-only">Demo account type</legend>
+        <div
+          className={styles.roles}
+          style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}
+        >
+          {(
+            [
+              { id: "player", name: "Player", Icon: UserRound },
+              { id: "owner", name: "Turf Owner", Icon: Store },
+              { id: "admin", name: "Admin", Icon: ShieldCheck },
+            ] as const
+          ).map(({ id, name, Icon }) => (
+            <label
+              key={id}
+              className="flex-col text-sm text-center"
+              style={{ gap: 3, paddingBlock: 8 }}
+            >
+              <input
+                type="radio"
+                name="role"
+                value={id}
+                checked={role === id}
+                onChange={() => setRole(id)}
+              />
+              <Icon size={19} />
+              {name}
+              <Check size={14} className="absolute top-2 right-2" />
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <Field
         label="Email address"
         placeholder="you@example.com"
@@ -31,7 +70,8 @@ export default function LoginForm() {
       <Link className="self-end -mt-2 text-sm" href="/forget-password">
         Forgot password?
       </Link>
-      <Submit disabled={!isReady}>Log in</Submit>
+      <Submit disabled={!isReady || session.isPending}>Log in</Submit>
+      {session.isError && <p role="alert">Could not start demo. Try again.</p>}
       <p className="text-center text-sm text-slate-500">
         Demo login only. Use a sample email and password.
       </p>

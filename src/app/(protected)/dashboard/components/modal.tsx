@@ -1,15 +1,20 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 export default function Modal({
   title,
+  drawer,
+  size,
   children,
   close,
 }: {
   title: string;
+  drawer?: boolean;
+  size?: "large" | "wide";
   children: ReactNode;
   close: () => void;
 }) {
+  const heading = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = dialog.current!;
@@ -20,7 +25,9 @@ export default function Modal({
     <dialog
       ref={dialog}
       className="dash-dialog"
-      aria-labelledby="modal-heading"
+      data-drawer={drawer}
+      data-size={size}
+      aria-labelledby={heading}
       onCancel={close}
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
@@ -28,7 +35,7 @@ export default function Modal({
     >
       <div>
         <div className="dash-section-head">
-          <h2 id="modal-heading">{title}</h2>
+          <h2 id={heading}>{title}</h2>
           <button
             className="dash-icon"
             aria-label="Close dialog"

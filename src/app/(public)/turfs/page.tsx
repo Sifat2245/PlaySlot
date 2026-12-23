@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { turfs } from "@/dummy-data/turfs";
+import { publicDirectory } from "@/lib/owner/public";
 import LoadingScreen from "@/components/loading-screen";
 import TurfDirectory from "./components/turf-directory";
 import styles from "./turfs.module.css";
@@ -24,8 +24,12 @@ export default function TurfsPage() {
         </div>
       </div>
       <Suspense fallback={<LoadingScreen />}>
-        <TurfDirectory turfs={turfs} />
+        <Directory />
       </Suspense>
     </main>
   );
+}
+
+async function Directory() {
+  return <TurfDirectory turfs={await publicDirectory()} />;
 }

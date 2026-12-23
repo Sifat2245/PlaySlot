@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { publicDirectory } from "@/lib/owner/public";
 import About from "./components/about";
 import Articles from "./components/articles";
 import Booking from "./components/booking";
@@ -16,7 +18,15 @@ export default function Home() {
     <main className="playslot">
       <Hero stats={demo.stats} />
       <Highlights items={demo.highlights} />
-      <Booking turfs={demo.featuredTurfs} />
+      <Suspense
+        fallback={
+          <div role="status" className="wrap block-space">
+            Loading turfs…
+          </div>
+        }
+      >
+        <FeaturedTurfs />
+      </Suspense>
       <Services services={demo.services} />
       <Tournaments tournaments={demo.tournaments} />
       <FeatureBanner />
@@ -27,4 +37,9 @@ export default function Home() {
       <Articles articles={demo.articles} />
     </main>
   );
+}
+
+async function FeaturedTurfs() {
+  const listings = await publicDirectory("featured");
+  return <Booking turfs={listings.slice(0, demo.featuredTurfs.length)} />;
 }

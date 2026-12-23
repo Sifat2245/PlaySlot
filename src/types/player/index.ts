@@ -13,6 +13,7 @@ export type PlayerBooking = {
   owner: { name: string; phone: string; email: string };
   date: string;
   start: string;
+  duration: number;
   amount: number;
   status: BookingStatus;
   payment: PaymentStatus;
@@ -61,6 +62,10 @@ export type PlayerProfile = {
   avatar: string;
   provider: "Email" | "Google";
   memberSince: string;
+  logo?: string;
+  business?: string;
+  businessPhone?: string;
+  businessAddress?: string;
 };
 export type PasswordValues = {
   current: string;

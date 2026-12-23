@@ -1,14 +1,24 @@
 "use client";
+import { slotPrice, formatSlotRange } from "@/lib/date-time";
 import type { BookingFormValues } from "@/types/home";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useWatch, useForm } from "react-hook-form";
 import type { TurfProps } from "@/types/turfs";
 export default function BookingForm({ turf }: TurfProps) {
-  const { name, players: size, price, slots } = turf;
+  const { name, players: size } = turf;
   const [summary, setSummary] = useState("");
-  const { register, handleSubmit } = useForm<BookingFormValues>();
+  const { register, handleSubmit, control, resetField } =
+    useForm<BookingFormValues>();
+  const date = useWatch({ control, name: "date" });
+  const time = useWatch({ control, name: "time" });
+  const slots =
+    turf.schedule && date ? (turf.schedule[date] ?? []) : turf.slots;
+  const selected = slots.find((s) => s.time === time);
+  const duration = selected?.duration ?? turf.duration ?? 60;
+  const price = selected?.price ?? slotPrice(turf.price, duration);
   return (
     <form
+      id="quick-booking"
       onChange={() => setSummary("")}
       onSubmit={handleSubmit((data) =>
         setSummary(
@@ -17,7 +27,7 @@ export default function BookingForm({ turf }: TurfProps) {
             " on " +
             data.date +
             " at " +
-            data.time +
+            formatSlotRange(data.time, duration) +
             ". No reservation was sent.",
         ),
       )}
@@ -44,16 +54,29 @@ export default function BookingForm({ turf }: TurfProps) {
           onFocus={(event) => {
             event.currentTarget.min = new Date().toLocaleDateString("sv-SE");
           }}
-          {...register("date")}
+          max={turf.lastDate}
+          {...register("date", { onChange: () => resetField("time") })}
         />
       </label>
       <label>
         Format
-        <input readOnly value={size + "-a-side (60 min)"} />
+        <input
+          readOnly
+          value={
+            size +
+            (turf.sport ? " players" : "-a-side") +
+            " (" +
+            duration +
+            " min)"
+          }
+        />
       </label>
       <fieldset>
         <legend>Select time slot</legend>
         <div>
+          {!slots.length && (
+            <span className="col-span-full">No slots for this date.</span>
+          )}
           {slots.map(({ time, available }) => (
             <label key={time}>
               <input

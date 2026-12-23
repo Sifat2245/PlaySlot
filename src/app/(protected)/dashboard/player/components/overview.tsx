@@ -81,7 +81,7 @@ export default function Overview() {
                   <Venue b={b} />
                 </td>
                 <td>{displayDate(b.date)}</td>
-                <td>{slotTime(b.start)}</td>
+                <td>{slotTime(b.start, b.duration)}</td>
                 <td>{money(b.amount)}</td>
                 <td>
                   <Badge value={b.status} />

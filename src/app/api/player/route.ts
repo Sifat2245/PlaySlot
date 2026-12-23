@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { findSession, sessionKey } from "@/lib/owner/session";
 import { demoBookings } from "@/dummy-data/player/bookings";
-import { getDhakaDateTime } from "@/lib/date-time";
+import { getDhakaDateTime, isDate } from "@/lib/date-time";
 import { canCancel, canPay, hasReceipt, startTime } from "@/lib/player";
 import type { PlayerResponse } from "@/types/player";
 import { receipt } from "./receipt";
@@ -10,13 +11,6 @@ const options = {
   sameSite: "lax" as const,
   path: "/api/player",
 };
-function isDate(value?: string): value is string {
-  return (
-    !!value &&
-    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    Number.isFinite(Date.parse(value))
-  );
-}
 
 function records(request: NextRequest) {
   const today = getDhakaDateTime().slice(0, 10);
@@ -39,7 +33,12 @@ function records(request: NextRequest) {
   }
   return { bookings, start, today };
 }
+function playerAccess(request: NextRequest) {
+  const role = findSession(request.cookies.get(sessionKey)?.value)?.role;
+  return !role || role === "player";
+}
 export async function GET(request: NextRequest) {
+  if (!playerAccess(request)) return new NextResponse(null, { status: 403 });
   const params = request.nextUrl.searchParams;
   const { bookings, start } = records(request);
   const download = params.get("receipt");
@@ -133,6 +132,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!playerAccess(request)) return new NextResponse(null, { status: 403 });
   const body = await request.json().catch(() => null);
   const { bookings, today } = records(request);
   const b = bookings.find((item) => item.id === body?.id);

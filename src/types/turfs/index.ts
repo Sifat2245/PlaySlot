@@ -1,4 +1,10 @@
-export type TurfSlot = { time: string; available: boolean };
+export type TurfSlot = {
+  time: string;
+  available: boolean;
+  price?: number;
+  duration?: number;
+  blocked?: boolean;
+};
 
 export type TurfOwner = {
   name: string;
@@ -21,9 +27,17 @@ export type Turf = {
   surface: string;
   players: number;
   price: number;
+  duration?: number;
   rating: number;
   amenities: string[];
   slots: TurfSlot[];
+  city?: string;
+  address?: string;
+  map?: string;
+  sport?: string;
+  active?: boolean;
+  schedule?: Record<string, TurfSlot[]>;
+  lastDate?: string;
 };
 
 export type TurfProps = { turf: Turf };

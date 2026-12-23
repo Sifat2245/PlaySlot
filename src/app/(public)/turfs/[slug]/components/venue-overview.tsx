@@ -27,7 +27,10 @@ export default function VenueOverview({ turf }: TurfProps) {
         <div>
           <Users />
           <span>Format</span>
-          <b>{turf.players}-a-side</b>
+          <b>
+            {turf.players}
+            {turf.sport ? " players" : "-a-side"}
+          </b>
         </div>
         <div>
           <Layers />
@@ -37,10 +40,25 @@ export default function VenueOverview({ turf }: TurfProps) {
         <div>
           <Clock3 />
           <span>Duration</span>
-          <b>60 minutes</b>
+          <b>{turf.duration ?? 60} minutes</b>
         </div>
       </div>
       <h2>About the court</h2>
+      {turf.address && (
+        <p className="mb-3">
+          {turf.sport} · {turf.address}{" "}
+          {turf.map && (
+            <a
+              className="underline"
+              href={turf.map}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get directions
+            </a>
+          )}
+        </p>
+      )}
       <p className="text-slate-600 leading-relaxed">{turf.description}</p>
       <div className={styles.dimensions}>
         <div className={styles.pitch} aria-hidden="true">

@@ -69,7 +69,7 @@ export default function NextGame({
                 </p>
                 <p>
                   <Clock3 size={16} />
-                  {slotTime(game.start)}
+                  {slotTime(game.start, game.duration)}
                 </p>
               </div>
             </div>

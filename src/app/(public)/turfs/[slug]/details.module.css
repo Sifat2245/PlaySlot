@@ -188,14 +188,36 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 44px;
-  border-radius: 8px;
-  border: 1px solid #bfdb73;
-  background: #f8ffe9;
+  min-height: 70px;
+  padding: 8px 3px;
+  align-content: center;
+  gap: 5px;
+  border-radius: 10px;
+  border: 1px solid #dfe6ea;
+  background: white;
+  box-shadow: 0 1px 3px #0014280a;
   font-size: 14px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   transition: background 0.2s;
+}
+.slots b {
+  font-weight: 600;
+}
+.slots span {
+  font-size: 11px;
+  padding: 2px 8px;
+  background: #e4f8ed;
+  color: #087346;
+  border-radius: 16px;
+}
+.slots label:has(:disabled) span {
+  color: #576679;
+  background: #e2e7ed;
+}
+.slots label:has(:checked) span {
+  background: var(--color-navy);
+  color: white;
 }
 .slots input {
   position: absolute;
@@ -216,9 +238,8 @@
 }
 .slots label:has(:disabled) {
   background: #f0f2f4;
-  color: #74808d;
+  color: #637080;
   border-color: #e4e8ea;
-  text-decoration: line-through;
 }
 .slots input:disabled,
 .panel button:disabled {

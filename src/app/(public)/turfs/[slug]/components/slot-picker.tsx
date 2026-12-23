@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { ArrowRight, CalendarDays, Check, Clock3 } from "lucide-react";
 import {
   formatSlotRange,
+  slotPrice,
   getDhakaDateTime,
   nextDay,
   subscribeToClock,
@@ -21,25 +22,41 @@ export default function SlotPicker({ turf }: TurfProps) {
   const [chosenDate, setDate] = useState("");
   const [selected, setSelected] = useState("");
   const [preview, setPreview] = useState(false);
-  const price = turf.price.toLocaleString("en-US");
+
   const [today, currentTime] = (clock ?? "").split(" ");
   const tomorrow = today ? nextDay(today) : "";
+  const nextAvailable =
+    turf.schedule &&
+    Object.keys(turf.schedule).find(
+      (d) =>
+        d >= today &&
+        turf.schedule![d].some(
+          (s) => s.available && (d !== today || s.time > currentTime),
+        ),
+    );
   const hasToday = turf.slots.some((s) => s.available && s.time > currentTime);
   const date =
     chosenDate && chosenDate >= today
       ? chosenDate
-      : hasToday
-        ? today
-        : tomorrow;
-  const available = turf.slots.filter(
+      : turf.schedule
+        ? nextAvailable || today
+        : hasToday
+          ? today
+          : tomorrow;
+  const slots = turf.schedule ? (turf.schedule[date] ?? []) : turf.slots;
+  const available = slots.filter(
     (s) => s.available && (date !== today || s.time > currentTime),
   );
   const slot = available.find((s) => date + "T" + s.time === selected);
+  const duration = slot?.duration ?? turf.duration ?? 60;
+  const price = (slot?.price ?? slotPrice(turf.price, duration)).toLocaleString(
+    "en-US",
+  );
   const groups = [
-    { label: "Morning", slots: turf.slots.filter((s) => s.time < "12:00") },
+    { label: "Morning", slots: slots.filter((s) => s.time < "12:00") },
     {
       label: "Afternoon & evening",
-      slots: turf.slots.filter((s) => s.time >= "12:00"),
+      slots: slots.filter((s) => s.time >= "12:00"),
     },
   ];
   function changeDate(value: string) {
@@ -52,7 +69,7 @@ export default function SlotPicker({ turf }: TurfProps) {
       <div className={styles.title}>
         <h2 id="slot-title">Book a slot</h2>
         <div>
-          <strong>৳{price}</strong> / hour
+          <strong>৳{price}</strong> / {duration} min
         </div>
       </div>
       <form
@@ -72,6 +89,7 @@ export default function SlotPicker({ turf }: TurfProps) {
             type="date"
             required
             min={today}
+            max={turf.lastDate}
             value={date}
             onChange={(e) => changeDate(e.target.value)}
           />
@@ -108,7 +126,9 @@ export default function SlotPicker({ turf }: TurfProps) {
                         const status = expired
                           ? "Past"
                           : !s.available
-                            ? "Booked"
+                            ? s.blocked
+                              ? "Blocked"
+                              : "Booked"
                             : "Available";
                         return (
                           <label key={s.time} title={status}>
@@ -120,8 +140,20 @@ export default function SlotPicker({ turf }: TurfProps) {
                               disabled={disabled}
                               onChange={() => setSelected(date + "T" + s.time)}
                             />
-                            {formatSlotRange(s.time)}{" "}
-                            <span className="sr-only">{status}</span>
+                            <b>
+                              {formatSlotRange(
+                                s.time,
+                                s.duration ?? turf.duration,
+                              )}
+                            </b>
+                            {s.available &&
+                              (s.price || s.duration !== turf.duration) && (
+                                <small>
+                                  ৳
+                                  {s.price ?? slotPrice(turf.price, s.duration)}
+                                </small>
+                              )}
+                            <span>{slot === s ? "Selected" : status}</span>
                           </label>
                         );
                       })}
@@ -131,9 +163,11 @@ export default function SlotPicker({ turf }: TurfProps) {
             )}
             {available.length === 0 && (
               <p role="status" className="mt-4 text-sm text-slate-600">
-                {turf.slots.some((s) => s.available)
-                  ? "No slots left today. Choose another date."
-                  : "This turf is fully booked. "}
+                {turf.schedule
+                  ? "No slots available. Choose another date."
+                  : turf.slots.some((s) => s.available)
+                    ? "No slots left today. Choose another date."
+                    : "This turf is fully booked. "}
                 {!turf.slots.some((s) => s.available) && (
                   <Link className="underline" href="/turfs">
                     Explore other turfs
@@ -145,7 +179,9 @@ export default function SlotPicker({ turf }: TurfProps) {
         )}
         <div className={styles.summary} aria-live="polite">
           <Clock3 size={17} />
-          {slot ? formatSlotRange(slot.time) : "Select a time slot"}{" "}
+          {slot
+            ? formatSlotRange(slot.time, duration)
+            : "Select a time slot"}{" "}
           <b>{slot ? "৳" + price : "—"}</b>
         </div>
         {slot && (
@@ -177,11 +213,13 @@ export default function SlotPicker({ turf }: TurfProps) {
         {preview && slot && (
           <output className="mt-4 block text-sm">
             <Check className="inline text-olive" size={18} /> {turf.name} ·{" "}
-            {date} · {formatSlotRange(slot.time)} · ৳{price}. No reservation was sent.
+            {date} · {formatSlotRange(slot.time, duration)} · ৳{price}. No
+            reservation was sent.
           </output>
         )}
         <p className="mt-3 text-center text-sm text-slate-500">
-          Demo slots repeat daily. All times are in Dhaka time.
+          {!turf.schedule && "Demo slots repeat daily. "}All times are in Dhaka
+          time.
         </p>
       </form>
     </section>

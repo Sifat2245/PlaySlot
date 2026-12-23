@@ -209,7 +209,7 @@ export default function History({ view }: { view: "bookings" | "payments" }) {
                         {displayDate(payments ? b.paymentDate : b.date)}
                       </td>
                       <td data-label={payments ? "Method" : "Time slot"}>
-                        {payments ? b.method : slotTime(b.start)}
+                        {payments ? b.method : slotTime(b.start, b.duration)}
                       </td>
                       <td data-label="Amount">{money(b.amount)}</td>
                       <td data-label="Payment">

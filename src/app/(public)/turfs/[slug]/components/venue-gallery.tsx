@@ -25,7 +25,7 @@ export default function VenueGallery({ turf }: TurfProps) {
         />
         <span className={styles.rating}>
           <Star size={17} fill="#ffba22" color="#ffba22" />
-          {turf.rating.toFixed(1)}
+          {turf.rating ? turf.rating.toFixed(1) : "New"}
         </span>
         {photos.length > 1 && (
           <div className={styles.arrows}>
@@ -48,7 +48,7 @@ export default function VenueGallery({ turf }: TurfProps) {
         <div className={styles.caption}>
           <p className="flex items-center gap-2">
             <MapPin className="text-lime-brand" size={19} />
-            {turf.area}, Dhaka
+            {turf.area}, {turf.city ?? "Dhaka"}
           </p>
           <h1>{turf.name}</h1>
         </div>

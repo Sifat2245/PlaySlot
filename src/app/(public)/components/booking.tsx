@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { MapPin, Layers, Zap } from "lucide-react";
+import TurfCard from "../turfs/components/turf-card";
 import BookingForm from "./booking-form";
 import type { TurfListProps } from "@/types/turfs";
 export default function Booking({ turfs }: TurfListProps) {
@@ -21,29 +21,22 @@ export default function Booking({ turfs }: TurfListProps) {
       </h2>
       <div className="booking">
         <div className="choices">
-          {turfs.map(({ id, name: title, area, surface, players, slots }) => (
-            <button
-              key={id}
-              aria-pressed={selected.id === id}
-              onClick={() => {
-                select(id);
+          {turfs.map((turf) => (
+            <TurfCard
+              key={turf.id}
+              turf={turf}
+              selected={selected.id === turf.id}
+              onSelect={() => {
+                select(turf.id);
+                if (window.matchMedia("(max-width: 991px)").matches) {
+                  requestAnimationFrame(() =>
+                    document
+                      .getElementById("quick-booking")
+                      ?.scrollIntoView({ block: "start" }),
+                  );
+                }
               }}
-            >
-              <b>{title}</b>
-              <mark>
-                {slots.some((slot) => slot.available)
-                  ? "Available"
-                  : "Fully booked"}
-              </mark>
-              <span>
-                <MapPin />
-                {area}
-                <Layers />
-                {surface}
-                <Zap />
-                {players}-a-side
-              </span>
-            </button>
+            />
           ))}
         </div>
         <BookingForm key={selected.id} turf={selected} />

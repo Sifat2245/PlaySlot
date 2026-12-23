@@ -78,15 +78,15 @@ export default function BookingDialog({
             </div>
             <div>
               <dt>Time in Dhaka</dt>
-              <dd>{slotTime(b.start)}</dd>
+              <dd>{slotTime(b.start, b.duration)}</dd>
             </div>
             <div>
               <dt>Duration</dt>
-              <dd>60 minutes</dd>
+              <dd>{b.duration} minutes</dd>
             </div>
             <div>
               <dt>Hourly rate</dt>
-              <dd>{money(b.amount)}</dd>
+              <dd>{money(Math.round((b.amount * 60) / b.duration))}</dd>
             </div>
             <div>
               <dt>Payment</dt>

@@ -719,12 +719,7 @@ html:has(.dash-dialog[open]) {
   border-color: #d2dae1;
   color: var(--muted);
 }
-.profile-grid {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 22px;
-  align-items: start;
-}
+
 .profile-photo {
   gap: 18px;
   padding: 24px 0;
@@ -739,8 +734,7 @@ html:has(.dash-dialog[open]) {
 .profile-panel .dash-help {
   font-size: 13px;
 }
-.dash-form,
-.account-stack {
+.dash-form {
   display: grid;
   gap: 18px;
 }
@@ -774,12 +768,7 @@ html:has(.dash-dialog[open]) {
 .sport-options input {
   accent-color: #527409;
 }
-.account-stack .dash-details {
-  margin-bottom: 0;
-}
-.account-stack .dash-details > div:last-child {
-  border: 0;
-}
+
 .player-dashboard [role="alert"] {
   font-size: 14px;
   color: #b42318;
@@ -929,9 +918,7 @@ html:has(.dash-dialog[open]) {
   .game-time {
     gap: 7px 14px;
   }
-  .profile-grid {
-    grid-template-columns: 1fr;
-  }
+
   .recent :is(th, td) {
     padding-inline: 8px;
   }
@@ -1201,5 +1188,224 @@ html:has(.dash-dialog[open]) {
   }
   .dialog-venue img {
     width: 70px;
+  }
+}
+.dash-dialog[data-drawer="true"] {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(100%, 480px);
+  border-radius: 16px 0 0 16px;
+}
+
+.dash-dialog[data-size="large"] {
+  width: min(94vw, 740px);
+}
+.dash-dialog[data-size="wide"] {
+  width: min(96vw, 1160px);
+}
+.dash-dialog[data-size="wide"] .dialog-content {
+  padding: 0;
+}
+.dash-dialog[data-size="wide"] .records tbody {
+  padding-top: 14px;
+}
+.dash-dialog .dash-section-head h2,
+.dash-dialog .dialog-content {
+  overflow-wrap: anywhere;
+}
+.dash-dialog .dash-section-head .dash-icon {
+  flex: none;
+}
+.info-fields {
+  margin: 20px 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.info-fields dt,
+.profile-data dt,
+.security-row p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.info-fields dd,
+.profile-data dd {
+  font-weight: 500;
+  margin-top: 3px;
+  font-size: 15px;
+}
+.profile-header,
+.profile-name,
+.profile-columns h3,
+.profile-sports,
+.security-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.profile-header {
+  padding-bottom: 23px;
+  gap: 18px;
+}
+.profile-header > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profile-header .dash-avatar {
+  width: 74px;
+  height: 74px;
+  font-size: 25px;
+}
+.profile-header .dash-button {
+  margin-left: auto;
+  flex: none;
+}
+.profile-name {
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.profile-header .profile-name h2 {
+  font: 600 23px/1.3 var(--font-sans);
+}
+.profile-columns {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.profile-columns > div + div {
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
+}
+.profile-columns h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 18px;
+  gap: 9px;
+}
+.profile-columns h3 svg {
+  width: 20px;
+  color: var(--color-olive);
+}
+.profile-data {
+  display: grid;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.profile-sports {
+  flex-wrap: wrap;
+}
+.profile-sports span {
+  padding: 7px 13px;
+  border-radius: 8px;
+  background: #f0f6de;
+  color: #425811;
+  font-weight: 500;
+  font-size: 14px;
+}
+.account-security h2 {
+  margin-bottom: 10px;
+}
+.security-row {
+  justify-content: space-between;
+  padding-block: 17px;
+}
+.security-row:last-of-type {
+  padding-bottom: 0;
+}
+.security-row + .security-row {
+  border-top: 1px solid var(--line);
+}
+.security-row p {
+  margin-top: 3px;
+}
+.security-row .dash-button {
+  min-width: 175px;
+}
+@media (max-width: 720px) {
+  .profile-header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+  }
+  .profile-header .dash-avatar {
+    width: 54px;
+    height: 54px;
+    font-size: 18px;
+  }
+  .profile-header .profile-name h2 {
+    font-size: 20px;
+  }
+  .profile-header .dash-button {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .profile-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-columns > div + div {
+    padding: 18px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .security-row {
+    flex-wrap: wrap;
+  }
+  .security-row .dash-button {
+    width: 100%;
+  }
+  .info-fields {
+    gap: 12px;
+  }
+}
+
+.edit-profile,
+.business-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.edit-profile > fieldset,
+.edit-profile > p,
+.profile-buttons,
+.business-fields .profile-photo,
+.business-fields label:last-child {
+  grid-column: 1/-1;
+}
+.business-fields {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+}
+.profile-photo {
+  padding: 0 0 16px;
+}
+.business-fields .profile-photo {
+  padding: 12px 0 0;
+  border: 0;
+}
+.business-fields .profile-photo > svg {
+  color: var(--color-olive);
+}
+.dash-dialog[data-size="large"] .dialog-content {
+  padding-bottom: 0;
+}
+.dash-dialog[data-size="large"]
+  :is(.turf-dialog-actions, .review-confirm, .profile-buttons) {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: white;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+.dash-dialog[data-size="large"] .review-confirm p {
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .edit-profile,
+  .business-fields {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

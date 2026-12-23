@@ -1,3 +1,4 @@
+import { publicVenue } from "@/lib/owner/public";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -14,7 +15,7 @@ export function generateStaticParams() {
 
 async function getTurf(params: PageProps<"/turfs/[slug]">["params"]) {
   const { slug } = await params;
-  const turf = turfs.find((t) => t.slug === slug);
+  const turf = await publicVenue(slug);
   if (!turf) notFound();
   return turf;
 }
@@ -52,9 +53,13 @@ export default async function TurfPage({ params }: PageProps<"/turfs/[slug]">) {
                 </strong>{" "}
                 / hour
               </p>
-              <SlotDialog key={turf.slug} turf={turf} />
+              {turf.active === false ? (
+                <p role="status">This turf is currently inactive.</p>
+              ) : (
+                <SlotDialog key={turf.slug} turf={turf} />
+              )}
               <p className="text-sm text-center text-slate-600 mt-3">
-                60-minute slots · Dhaka time
+                {turf.duration ?? 60}-minute slots · Dhaka time
               </p>
             </div>
             <OwnerContact turf={turf} />

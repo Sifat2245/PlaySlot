@@ -28,7 +28,7 @@ export async function receipt(b: PlayerBooking) {
     ["Booking", "#" + b.id],
     ["Venue", b.venue],
     ["Game date", displayDate(b.date)],
-    ["Time (Dhaka)", slotTime(b.start)],
+    ["Time (Dhaka)", slotTime(b.start, b.duration)],
     ["Payment date", displayDate(b.paymentDate)],
     ["Method", b.method],
     ["Payment status", b.payment],

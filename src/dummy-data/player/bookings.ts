@@ -58,6 +58,7 @@ export function demoBookings(anchor: string): PlayerBooking[] {
       address: [roads[venue.area], venue.area, "Dhaka, Bangladesh"].join(", "),
       owner: venue.owner,
       date: day(offset),
+      duration: 60,
       start: String(hour).padStart(2, "0") + ":00",
       amount: venue.price,
       status,
