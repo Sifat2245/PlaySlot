@@ -50,6 +50,7 @@ export default function ProfileEditor({ close }: { close: () => void }) {
           <input
             required
             type="email"
+            readOnly={role === "Admin"}
             autoComplete="email"
             {...register("email")}
           />
@@ -77,17 +78,19 @@ export default function ProfileEditor({ close }: { close: () => void }) {
             <PhotoField logo value={logo} onChange={setLogo} />
           </BusinessFields>
         ) : (
-          <fieldset>
-            <legend>Preferred sports</legend>
-            <div className="sport-options">
-              {sports.map((s) => (
-                <label key={s}>
-                  <input type="checkbox" {...register("sports")} value={s} />
-                  {s}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          role === "Player" && (
+            <fieldset>
+              <legend>Preferred sports</legend>
+              <div className="sport-options">
+                {sports.map((s) => (
+                  <label key={s}>
+                    <input type="checkbox" {...register("sports")} value={s} />
+                    {s}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )
         )}
         <p className="dash-help">Changes are stored in this browser only.</p>
         <div className="dash-actions profile-buttons">

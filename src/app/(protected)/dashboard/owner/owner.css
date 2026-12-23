@@ -943,3 +943,12 @@
     width: 100%;
   }
 }
+
+@media (max-width: 800px) {
+  [data-role="Owner"] .dash-side nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  [data-role="Owner"] .dash-side nav a {
+    font-size: clamp(10px, 2.8vw, 12px);
+  }
+}

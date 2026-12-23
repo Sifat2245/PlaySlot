@@ -77,7 +77,11 @@ export async function publicDirectory(
     ...store.turfs
       .filter((t) => t.active && !t.deleted)
       .map((t) => publicTurf(store, t, view)),
-    ...turfs.filter((t) => !ids.has(t.id)),
+    ...turfs.filter(
+      (t) =>
+        !ids.has(t.id) &&
+        store.platform.others.some((v) => v.id === t.id && v.active),
+    ),
   ];
 }
 export async function publicVenue(slug: string): Promise<Turf | undefined> {
@@ -91,5 +95,7 @@ export async function publicVenue(slug: string): Promise<Turf | undefined> {
         store.role !== "admin")
       ? undefined
       : publicTurf(store, venue, "detail");
+  if (store?.platform.others.some((v) => v.slug === slug && !v.active))
+    return undefined;
   return turfs.find((t) => t.slug === slug);
 }

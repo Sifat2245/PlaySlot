@@ -13,6 +13,7 @@ import {
   ChevronRight,
   House,
   Store,
+  Users,
 } from "lucide-react";
 
 import type { PlayerProfile } from "@/types/player";
@@ -31,6 +32,15 @@ const ownerMenu = [
   { name: "Overview", href: "/dashboard/owner", icon: LayoutDashboard },
   { name: "My turfs", href: "/dashboard/owner/turfs", icon: Store },
   { name: "Bookings", href: "/dashboard/owner/bookings", icon: CalendarDays },
+  { name: "Payments", href: "/dashboard/owner/payments", icon: CreditCard },
+  { name: "Profile", href: "/dashboard/profile", icon: CircleUserRound },
+];
+const adminMenu = [
+  { name: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
+  { name: "Users", href: "/dashboard/admin/users", icon: Users },
+  { name: "Turfs", href: "/dashboard/admin/turfs", icon: Store },
+  { name: "Bookings", href: "/dashboard/admin/bookings", icon: CalendarDays },
+  { name: "Payments", href: "/dashboard/admin/payments", icon: CreditCard },
   { name: "Profile", href: "/dashboard/profile", icon: CircleUserRound },
 ];
 const ProfileContext = createContext<{
@@ -63,32 +73,29 @@ export function Avatar({ profile }: { profile: PlayerProfile }) {
 export default function DashboardShell({
   children,
   sessionRole,
+  member,
 }: {
-  sessionRole?: "admin" | "owner" | "player";
+  member: PlayerProfile & { id: string };
+  sessionRole: "admin" | "owner" | "player";
   children: React.ReactNode;
 }) {
   const segments = useSelectedLayoutSegments();
   const current = "/dashboard/" + segments.join("/");
   const { profile, save, ready, role } = useDashboardProfile(
-    segments[0],
+    member,
     sessionRole,
   );
-  if (sessionRole === "admin" && segments[0] !== "admin")
-    redirect("/dashboard/admin/turfs");
-  if (
-    sessionRole &&
-    sessionRole !== "admin" &&
-    segments[0] !== sessionRole &&
-    segments[0] !== "profile"
-  )
+  if (sessionRole && segments[0] !== sessionRole && segments[0] !== "profile")
     redirect("/dashboard/" + sessionRole);
-  const menu = role === "Owner" ? ownerMenu : playerMenu;
+  const menu =
+    role === "Admin" ? adminMenu : role === "Owner" ? ownerMenu : playerMenu;
   const active = menu.find(
     (m) =>
       m.href === current ||
       (m.name === "My turfs" && current.startsWith(m.href + "/")),
   );
-  if (!["owner", "player", "profile"].includes(segments[0])) return children;
+  if (!["owner", "player", "profile", "admin"].includes(segments[0]))
+    return children;
   return (
     <ProfileContext.Provider key={role} value={{ profile, save, role }}>
       <div className="player-dashboard" data-role={role}>

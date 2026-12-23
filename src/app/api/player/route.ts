@@ -1,46 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findSession, sessionKey } from "@/lib/owner/session";
-import { demoBookings } from "@/dummy-data/player/bookings";
-import { getDhakaDateTime, isDate } from "@/lib/date-time";
+
+import { getDhakaDateTime } from "@/lib/date-time";
 import { canCancel, canPay, hasReceipt, startTime } from "@/lib/player";
 import type { PlayerResponse } from "@/types/player";
 import { receipt } from "./receipt";
 
-const options = {
-  httpOnly: true,
-  sameSite: "lax" as const,
-  path: "/api/player",
-};
-
-function records(request: NextRequest) {
-  const today = getDhakaDateTime().slice(0, 10);
-  const anchor = request.cookies.get("demo-start")?.value;
-  const start = isDate(anchor) ? anchor : today;
-  const bookings = demoBookings(start);
-  for (const b of bookings) {
-    if (b.status !== "Pending") continue;
-    const [state, paidOn] =
-      request.cookies.get("demo-" + b.id)?.value.split(".") ?? [];
-    if ((state === "paid" || state === "refund") && isDate(paidOn)) {
-      b.payment = "Paid";
-      b.paymentDate = paidOn;
-    }
-    if (state === "cancel" || state === "refund") {
-      b.status = "Cancelled";
-      b.reason = "Cancelled by player";
-      if (b.payment === "Paid") b.payment = "Refund pending";
-    }
-  }
-  return { bookings, start, today };
-}
-function playerAccess(request: NextRequest) {
-  const role = findSession(request.cookies.get(sessionKey)?.value)?.role;
-  return !role || role === "player";
+function playerStore(request: NextRequest) {
+  const store = findSession(request.cookies.get(sessionKey)?.value);
+  return store?.role === "player" ? store.platform.playerBookings : undefined;
 }
 export async function GET(request: NextRequest) {
-  if (!playerAccess(request)) return new NextResponse(null, { status: 403 });
+  const bookings = playerStore(request);
+  if (!bookings) return new NextResponse(null, { status: 403 });
   const params = request.nextUrl.searchParams;
-  const { bookings, start } = records(request);
+
   const download = params.get("receipt");
   if (download) {
     const b = bookings.find(
@@ -126,15 +100,14 @@ export async function GET(request: NextRequest) {
   const response = NextResponse.json(result, {
     headers: { "Cache-Control": "private, no-store" },
   });
-  if (!request.cookies.has("demo-start"))
-    response.cookies.set("demo-start", start, options);
   return response;
 }
 
 export async function POST(request: NextRequest) {
-  if (!playerAccess(request)) return new NextResponse(null, { status: 403 });
+  const bookings = playerStore(request);
+  if (!bookings) return new NextResponse(null, { status: 403 });
   const body = await request.json().catch(() => null);
-  const { bookings, today } = records(request);
+  const today = getDhakaDateTime().slice(0, 10);
   const b = bookings.find((item) => item.id === body?.id);
   if (!b || !canCancel(b))
     return NextResponse.json(
@@ -144,15 +117,14 @@ export async function POST(request: NextRequest) {
   const { action } = body;
   if (action !== "cancel" && !(action === "pay" && canPay(b)))
     return NextResponse.json({ error: "Action unavailable." }, { status: 400 });
-  const response = NextResponse.json({ ok: true });
-  response.cookies.set(
-    "demo-" + b.id,
-    action === "pay"
-      ? "paid." + today
-      : b.payment === "Paid"
-        ? "refund." + b.paymentDate
-        : "cancel",
-    options,
-  );
-  return response;
+  b.updated = getDhakaDateTime().replace(" ", "T");
+  if (action === "pay") {
+    b.payment = "Paid";
+    b.paymentDate = today;
+  } else {
+    b.status = "Cancelled";
+    b.reason = "Cancelled by player";
+    if (b.payment === "Paid") b.payment = "Refund pending";
+  }
+  return NextResponse.json({ ok: true });
 }

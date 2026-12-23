@@ -1,3 +1,4 @@
+import type { Platform } from "@/types/admin";
 import type { cities, facilities, sports, surfaces } from "@/lib/owner/options";
 import type { BookingStatus, PaymentStatus } from "@/types/player";
 
@@ -36,10 +37,11 @@ export type Command =
       name: string;
       phone: string;
       paid: boolean;
+      cash?: boolean;
       duration: number;
       price: number;
     }
-  | { action: "record-payment"; id: string }
+  | { action: "record-payment"; id: string; cash?: boolean }
   | { action: "save"; id?: string; values: VenueInput }
   | {
       action: "request-deactivation" | "delete" | "approve" | "complete";
@@ -56,6 +58,8 @@ export type Venue = VenueInput & {
   slug: string;
   rating: number;
   active: boolean;
+  suspended?: boolean;
+  draft?: boolean;
   review?: "activation" | "deactivation";
   deleted?: boolean;
 };
@@ -73,6 +77,8 @@ export type RequestRow = {
   start: string;
   duration: number;
   created: string;
+  updated?: string;
+  createdAt?: string;
   amount: number;
   status: BookingStatus;
   payment: PaymentStatus;
@@ -86,6 +92,7 @@ export type RequestRow = {
 export type Slot = { duration: number; reason?: string; price?: number };
 export type CalendarCell = Slot & { key: string; booking?: RequestRow };
 export type OwnerStore = {
+  platform: Platform;
   scheduleDay: string;
   role?: "admin" | "owner" | "player" | "signed-out";
   turfs: Venue[];

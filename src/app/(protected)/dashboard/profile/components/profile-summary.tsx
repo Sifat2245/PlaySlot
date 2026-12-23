@@ -83,17 +83,19 @@ export default function ProfileSummary() {
               </dl>
             </div>
           ) : (
-            <div>
-              <h3>
-                <Trophy />
-                Preferred sports
-              </h3>
-              <div className="profile-sports">
-                {p.sports.length
-                  ? p.sports.map((s) => <span key={s}>{s}</span>)
-                  : "No sports selected"}
+            role === "Player" && (
+              <div>
+                <h3>
+                  <Trophy />
+                  Preferred sports
+                </h3>
+                <div className="profile-sports">
+                  {p.sports.length
+                    ? p.sports.map((s) => <span key={s}>{s}</span>)
+                    : "No sports selected"}
+                </div>
               </div>
-            </div>
+            )
           )}
         </div>
       </section>

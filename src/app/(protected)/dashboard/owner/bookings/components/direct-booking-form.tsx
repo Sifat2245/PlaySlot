@@ -66,7 +66,8 @@ export default function DirectBookingForm({
             duration: slot.duration,
             name: String(data.get("name")),
             phone: String(data.get("phone")),
-            paid: data.get("payment") === "paid",
+            paid: ["paid", "cash"].includes(String(data.get("payment"))),
+            cash: data.get("payment") === "cash",
           },
           { onError: () => report.refetch() },
         );

@@ -1,7 +1,7 @@
 export type BookingStatus =
   "Pending" | "Approved" | "Completed" | "Cancelled" | "Rejected";
 export type PaymentStatus =
-  "Unpaid" | "Failed" | "Paid" | "Refund pending" | "Refunded";
+  "Unpaid" | "Processing" | "Failed" | "Paid" | "Refund pending" | "Refunded";
 
 export type PlayerBooking = {
   id: string;
@@ -18,6 +18,8 @@ export type PlayerBooking = {
   status: BookingStatus;
   payment: PaymentStatus;
   reason?: string;
+  createdAt?: string;
+  updated?: string;
   transactionId: string;
   paymentDate: string;
   method: string;

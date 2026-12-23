@@ -28,7 +28,8 @@ export default function PlayerFields({ slotKey }: { slotKey: string }) {
         Payment
         <select key={slotKey} name="payment">
           <option value="unpaid">Pay at venue</option>
-          <option value="paid">Already paid offline</option>
+          <option value="cash">Paid in cash</option>
+          <option value="paid">Other offline payment received</option>
         </select>
       </label>
       <p className="span-full dash-help">

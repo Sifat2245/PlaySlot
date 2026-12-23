@@ -14,6 +14,7 @@ export default function BookingActions({
   reject: () => void;
 }) {
   const [confirmPayment, setConfirmPayment] = useState(false);
+  const [cash, setCash] = useState(false);
   const canRecord =
     b.direct &&
     b.payment === "Unpaid" &&
@@ -25,12 +26,20 @@ export default function BookingActions({
           Confirm you received {money(b.amount)} from {b.player.name} outside
           PlaySlot.
         </p>
+        <label className="flex items-center gap-2 my-3">
+          <input
+            type="checkbox"
+            checked={cash}
+            onChange={(e) => setCash(e.target.checked)}
+          />{" "}
+          Received in cash
+        </label>
         <div className="dash-actions">
           <button
             className="dash-button"
             disabled={action.isPending}
             onClick={() =>
-              action.mutate({ action: "record-payment", id: b.id })
+              action.mutate({ action: "record-payment", id: b.id, cash })
             }
           >
             Confirm payment

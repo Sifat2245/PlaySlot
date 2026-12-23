@@ -10,9 +10,17 @@ export const metadata = {
 };
 
 async function Session({ children }: { children: React.ReactNode }) {
-  const role = findSession((await cookies()).get(sessionKey)?.value)?.role;
-  if (role === "signed-out") redirect("/login");
-  return <DashboardShell sessionRole={role}>{children}</DashboardShell>;
+  const store = findSession((await cookies()).get(sessionKey)?.value);
+  const role = store?.role;
+  const member = store?.platform.users.find(
+    (u) => u.id === store.platform.current,
+  );
+  if (!role || role === "signed-out" || !member) redirect("/login");
+  return (
+    <DashboardShell sessionRole={role} member={member}>
+      {children}
+    </DashboardShell>
+  );
 }
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

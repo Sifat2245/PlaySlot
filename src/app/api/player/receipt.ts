@@ -2,7 +2,21 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { displayDate, slotTime } from "@/lib/player";
 import type { PlayerBooking } from "@/types/player";
 
-export async function receipt(b: PlayerBooking) {
+export async function receipt(
+  b: Pick<
+    PlayerBooking,
+    | "transactionId"
+    | "id"
+    | "venue"
+    | "date"
+    | "start"
+    | "duration"
+    | "paymentDate"
+    | "method"
+    | "payment"
+    | "amount"
+  >,
+) {
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([510, 610]);
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -37,7 +51,13 @@ export async function receipt(b: PlayerBooking) {
   rows.forEach(([label, value], i) => {
     const y = 464 - i * 42;
     page.drawText(label, { x: 36, y, font, size: 13, color: navy });
-    page.drawText(value, { x: 212, y, font: bold, size: 13, color: navy });
+    page.drawText(value.replace(/[^ -~]/g, "?").slice(0, 40), {
+      x: 212,
+      y,
+      font: bold,
+      size: 13,
+      color: navy,
+    });
   });
   page.drawText("Demo receipt. No real payment was processed.", {
     x: 36,

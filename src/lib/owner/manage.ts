@@ -12,7 +12,8 @@ export function protectedBooking(b: RequestRow, now: string) {
 function decide(store: OwnerStore, c: Command, now: string) {
   const b = store.bookings.find((b) => b.id === c.id);
   if (!b) throw Error("Booking not found.");
-  if (c.action === "record-payment") return recordPayment(b, now.slice(0, 10));
+  if (c.action === "record-payment")
+    return recordPayment(b, now.slice(0, 10), c.cash);
   if (c.action === "complete" && b.status === "Approved") {
     b.status = "Completed";
     return "Booking marked as completed.";
@@ -40,8 +41,12 @@ export function manage(store: OwnerStore, c: Command, now: string) {
     c.action === "approve" ||
     c.action === "complete" ||
     c.action === "reject"
-  )
-    return decide(store, c, now);
+  ) {
+    const message = decide(store, c, now);
+    const booking = store.bookings.find((b) => b.id === c.id);
+    if (booking) booking.updated = now;
+    return message;
+  }
   if (c.action === "save" && !c.id) {
     const id = crypto.randomUUID();
     const t: Venue = {

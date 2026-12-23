@@ -39,11 +39,13 @@ export function parseCommand(input: unknown): Command {
         name: text(body.name, 70),
         phone,
         paid: body.paid,
+        cash: body.cash === true,
         duration: positive(body.duration, 1440),
         price: positive(body.price, 24000000),
       };
     }
     case "record-payment":
+      return { action, id, cash: body.cash === true };
     case "request-deactivation":
     case "delete":
     case "approve":

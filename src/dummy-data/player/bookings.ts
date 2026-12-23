@@ -69,6 +69,7 @@ export function demoBookings(anchor: string): PlayerBooking[] {
           : status === "Rejected"
             ? "Court closed for maintenance"
             : undefined,
+      createdAt: day(Math.min(-Math.floor(i / 2), offset - 1)) + "T00:00",
       transactionId: "TXN-" + (10245 - i),
       paymentDate: day(Math.min(-Math.floor(i / 2), offset - 1)),
       method: i % 3 === 0 ? "Visa •••• 4242" : "Mastercard •••• 4444",

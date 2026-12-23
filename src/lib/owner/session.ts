@@ -12,7 +12,15 @@ const runtime = globalThis as typeof globalThis & {
 };
 const sessions = (runtime.ownerDemos ??= new Map<string, OwnerStore>());
 export function findSession(id?: string) {
-  return id ? sessions.get(id) : undefined;
+  const store = id ? sessions.get(id) : undefined;
+  if (store?.platform.current) {
+    const member = store.platform.users.find(
+      (u) => u.id === store.platform.current,
+    );
+    if (!member || member.block || roleId(member.role) !== store.role)
+      store.role = "signed-out";
+  }
+  return store;
 }
 export function ownerSession(cookie?: string) {
   const saved = findSession(cookie);
@@ -22,6 +30,19 @@ export function ownerSession(cookie?: string) {
   if (sessions.size >= 32) sessions.delete(sessions.keys().next().value!);
   sessions.set(id, store);
   return { id, store };
+}
+export function roleId(role: string) {
+  return role === "Admin"
+    ? "admin"
+    : role === "Turf Owner"
+      ? "owner"
+      : "player";
+}
+export function renewSession(id: string, store: OwnerStore) {
+  sessions.delete(id);
+  const next = crypto.randomUUID();
+  sessions.set(next, store);
+  return next;
 }
 export function forgetOwner(id: string) {
   sessions.delete(id);

@@ -12,10 +12,11 @@ import { Field, Submit, emailRules } from "../../components/fields";
 export default function LoginForm() {
   const [role, setRole] = useState<"player" | "owner" | "admin">("player");
   const session = useMutation({
-    mutationFn: () => demoAccount({ action: "login", role }),
+    mutationFn: (email: string) =>
+      demoAccount({ action: "login", role, email }),
   });
   const { register, errors, submit, isReady } = usePreviewForm<LoginValues>(
-    () => session.mutate(),
+    (values) => session.mutate(values.email),
   );
   return (
     <form method="post" noValidate onSubmit={submit}>
@@ -71,7 +72,7 @@ export default function LoginForm() {
         Forgot password?
       </Link>
       <Submit disabled={!isReady || session.isPending}>Log in</Submit>
-      {session.isError && <p role="alert">Could not start demo. Try again.</p>}
+      {session.isError && <p role="alert">{session.error.message}</p>}
       <p className="text-center text-sm text-slate-500">
         Demo login only. Use a sample email and password.
       </p>

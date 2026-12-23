@@ -8,7 +8,7 @@ import PasswordDialog from "./password-dialog";
 import DeleteAccount from "./delete-account";
 
 export default function AccountSecurity() {
-  const { profile } = useProfile();
+  const { profile, role } = useProfile();
   const [dialog, setDialog] = useState<"password" | "delete">();
   const close = () => setDialog(undefined);
   const logout = useMutation({
@@ -51,19 +51,21 @@ export default function AccountSecurity() {
         </button>
       </div>
       {logout.error && <p role="alert">{logout.error.message}</p>}
-      <div className="security-row">
-        <div>
-          <strong>Delete account</strong>
-          <p>Clear this demo profile and its saved activity.</p>
+      {role !== "Admin" && (
+        <div className="security-row">
+          <div>
+            <strong>Delete account</strong>
+            <p>Clear this demo profile and its saved activity.</p>
+          </div>
+          <button
+            className="dash-button danger"
+            onClick={() => setDialog("delete")}
+          >
+            <Trash2 size={16} />
+            Delete account
+          </button>
         </div>
-        <button
-          className="dash-button danger"
-          onClick={() => setDialog("delete")}
-        >
-          <Trash2 size={16} />
-          Delete account
-        </button>
-      </div>
+      )}
       {dialog === "password" && <PasswordDialog close={close} />}
       {dialog === "delete" && <DeleteAccount close={close} />}
     </section>

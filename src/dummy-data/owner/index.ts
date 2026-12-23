@@ -1,3 +1,4 @@
+import { platform } from "../admin";
 import { turfs } from "@/dummy-data/turfs";
 import { bookingKey, hour, shift } from "@/lib/owner/time";
 import { generate } from "@/lib/owner/generate";
@@ -38,7 +39,7 @@ const players = [
   "Nabil Ahmed",
 ];
 function seedVenues(): Venue[] {
-  return turfs.slice(0, 7).map((t, i) => ({
+  return turfs.map((t, i) => ({
     ...blankVenue,
     id: t.id,
     slug: t.slug,
@@ -61,8 +62,10 @@ function seedVenues(): Venue[] {
 }
 export function demoOwner(today: string): OwnerStore {
   const venues = seedVenues();
+  const others = venues.splice(7);
   const store: OwnerStore = {
     scheduleDay: today,
+    platform: platform(today, others, players),
     turfs: venues,
     bookings: [],
     slots: {},
@@ -95,6 +98,7 @@ export function demoOwner(today: string): OwnerStore {
       start: hour(h),
       duration: t.duration,
       created,
+      createdAt: created + "T00:00",
       amount: t.price,
       status,
       payment: unpaid
