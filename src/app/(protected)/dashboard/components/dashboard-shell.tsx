@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { useDashboardProfile } from "./use-dashboard-profile";
+import { authProfile } from "@/lib/auth-profile";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect, useSelectedLayoutSegments } from "next/navigation";
@@ -17,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { canVisitDashboard, dashboardHome } from "@/lib/dashboard";
 import { useSession } from "@/hooks/api/auth";
 import type { AuthUser } from "@/types/auth";
 import type { PlayerProfile } from "@/types/player";
@@ -52,7 +53,6 @@ const adminMenu = [
 const ProfileContext = createContext<{
   role: string;
   profile: PlayerProfile;
-  save: (p: PlayerProfile) => void;
 } | null>(null);
 
 export function useProfile() {
@@ -90,14 +90,13 @@ export default function DashboardShell({
 }) {
   const session = useSession(user);
   const member = session.data ?? user;
-  const sessionRole = member.role.toLowerCase();
   const segments = useSelectedLayoutSegments();
   const current = "/dashboard/" + segments.join("/");
 
-  const { profile, save, ready, role } = useDashboardProfile(
-    member,
-    sessionRole,
-  );
+  const profile = authProfile(member);
+  const role = { ADMIN: "Admin", OWNER: "Owner", PLAYER: "Player" }[
+    member.role
+  ];
 
   if (session.data === null) redirect("/login");
 
@@ -105,8 +104,8 @@ export default function DashboardShell({
     return <Link href="/">Account changed. Return home</Link>;
   }
 
-  if (segments[0] !== sessionRole && segments[0] !== "profile")
-    redirect("/dashboard/" + sessionRole);
+  if (!canVisitDashboard(member.role, current))
+    redirect(dashboardHome[member.role]);
 
   const menu =
     role === "Admin" ? adminMenu : role === "Owner" ? ownerMenu : playerMenu;
@@ -121,7 +120,7 @@ export default function DashboardShell({
     return children;
 
   return (
-    <ProfileContext.Provider key={role} value={{ profile, save, role }}>
+    <ProfileContext.Provider key={role} value={{ profile, role }}>
       <div className="player-dashboard" data-role={role}>
         <aside className="dash-side">
           <Link href="/" className="dash-logo">
@@ -171,9 +170,7 @@ export default function DashboardShell({
               <span>{profile.name}</span>
             </Link>
           </header>
-          <main className="dash-main">
-            {ready ? children : <div role="status">Loading dashboard…</div>}
-          </main>
+          <main className="dash-main">{children}</main>
         </div>
       </div>
     </ProfileContext.Provider>

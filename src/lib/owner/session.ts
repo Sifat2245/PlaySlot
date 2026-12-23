@@ -27,9 +27,8 @@ export async function dashboardStore() {
         : "player";
   const saved = stores.get(user.id);
 
-  if (saved?.role === role) return saved;
-
-  const store = demoOwner(localNow().slice(0, 10), role);
+  const store =
+    saved?.role === role ? saved : demoOwner(localNow().slice(0, 10), role);
 
   // Sample bookings reference these stable role IDs.
   const member = store.platform.users.find((u) => u.id === role);
@@ -42,6 +41,8 @@ export async function dashboardStore() {
       role: "Admin",
     });
   }
+
+  if (saved === store) return store;
 
   if (stores.size >= 32) stores.delete(stores.keys().next().value!);
 

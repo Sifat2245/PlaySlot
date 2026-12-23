@@ -10,12 +10,3 @@ export const player: PlayerProfile = {
   provider: "Email",
   memberSince: "2025-04-12",
 };
-
-export const sports = [
-  "Football",
-  "Cricket",
-  "Badminton",
-  "Basketball",
-  "Tennis",
-  "Futsal",
-];

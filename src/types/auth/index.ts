@@ -23,6 +23,12 @@ export type AuthUser = {
   name: string;
   email: string;
   phone: string | null;
+  address: string | null;
+  sports: string[];
+  business: string | null;
+  businessPhone: string | null;
+  businessAddress: string | null;
+  images: { id: string; kind: "AVATAR" | "LOGO" }[];
   role: "PLAYER" | "OWNER" | "ADMIN";
   status: "ACTIVE" | "BLOCKED" | "DELETED";
   createdAt: string;
@@ -32,4 +38,16 @@ export type AuthResponse = {
   success: boolean;
   message: string;
   data: AuthUser;
+};
+
+export type ProfileUpdate = {
+  name: string;
+  phone: string;
+  address: string;
+  avatar?: string;
+  sports?: string[];
+  business?: string;
+  businessPhone?: string;
+  businessAddress?: string;
+  logo?: string;
 };

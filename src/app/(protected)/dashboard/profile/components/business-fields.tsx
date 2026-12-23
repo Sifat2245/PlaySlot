@@ -14,20 +14,15 @@ export default function BusinessFields({
       {children}
       <label>
         Business name
-        <input required maxLength={90} {...register("business")} />
+        <input maxLength={90} {...register("business")} />
       </label>
       <label>
         Business contact number
-        <input
-          type="tel"
-          required
-          maxLength={25}
-          {...register("businessPhone")}
-        />
+        <input type="tel" maxLength={25} {...register("businessPhone")} />
       </label>
       <label>
         Business address
-        <input required maxLength={180} {...register("businessAddress")} />
+        <input maxLength={180} {...register("businessAddress")} />
       </label>
     </fieldset>
   );

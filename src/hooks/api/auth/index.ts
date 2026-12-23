@@ -1,7 +1,14 @@
 "use client";
 
+import { dashboardHome } from "@/lib/dashboard";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getMe, login, logout, register } from "@/services/auth.service";
+import {
+  getMe,
+  login,
+  logout,
+  register,
+  updateProfile,
+} from "@/services/auth.service";
 import type { AuthUser } from "@/types/auth";
 
 const sessionKey = ["auth", "me"] as const;
@@ -32,7 +39,19 @@ export function useLogin() {
     mutationFn: login,
     onSuccess(user) {
       client.clear();
-      window.location.replace("/dashboard/" + user.role.toLowerCase());
+      window.location.replace(dashboardHome[user.role]);
+    },
+  });
+}
+
+export function useUpdateProfile() {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateProfile,
+    async onSuccess(user) {
+      await client.cancelQueries({ queryKey: sessionKey });
+      client.setQueryData(sessionKey, user);
     },
   });
 }

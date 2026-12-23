@@ -1,7 +1,12 @@
 import { isAxiosError } from "axios";
 import axiosPublic from "@/hooks/axiosPublic";
 import axiosSecure from "@/hooks/axiosSecure";
-import type { AuthResponse, LoginValues, SignupValues } from "@/types/auth";
+import type {
+  AuthResponse,
+  LoginValues,
+  ProfileUpdate,
+  SignupValues,
+} from "@/types/auth";
 
 export async function register(values: SignupValues) {
   const { data } = await axiosPublic.post<AuthResponse>(
@@ -26,6 +31,12 @@ export async function getMe(signal?: AbortSignal, cookie?: string) {
   });
 
   return status === 200 ? data.data : null;
+}
+
+export async function updateProfile(values: ProfileUpdate) {
+  const { data } = await axiosSecure.patch<AuthResponse>("/auth/me", values);
+
+  return data.data;
 }
 
 export async function logout() {

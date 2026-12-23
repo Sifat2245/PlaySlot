@@ -6,10 +6,18 @@ import { Avatar, useProfile } from "../../components/dashboard-shell";
 type Props = {
   value?: string;
   logo?: boolean;
+  disabled: boolean;
+  onBusy: (busy: boolean) => void;
   onChange: (image: string) => void;
 };
 
-export default function PhotoField({ value, logo, onChange }: Props) {
+export default function PhotoField({
+  value,
+  logo,
+  onChange,
+  onBusy,
+  disabled,
+}: Props) {
   const { profile } = useProfile();
   const picker = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");
@@ -24,6 +32,8 @@ export default function PhotoField({ value, logo, onChange }: Props) {
       setMessage("Choose a JPG, PNG or WebP image up to 1 MB.");
       return;
     }
+
+    onBusy(true);
 
     try {
       const image = new window.Image();
@@ -42,15 +52,16 @@ export default function PhotoField({ value, logo, onChange }: Props) {
         setMessage("");
       };
       reader.onerror = () => setMessage("Unable to read that image.");
+      reader.onloadend = () => onBusy(false);
       reader.readAsDataURL(file);
     } catch {
+      onBusy(false);
       setMessage("Invalid image. Choose another file.");
     }
   }
 
   return (
     <>
-      {" "}
       <div className="profile-photo">
         {logo ? (
           value ? (
@@ -83,6 +94,7 @@ export default function PhotoField({ value, logo, onChange }: Props) {
           <button
             type="button"
             className="dash-button secondary"
+            disabled={disabled}
             onClick={() => picker.current?.click()}
           >
             <Camera size={17} />

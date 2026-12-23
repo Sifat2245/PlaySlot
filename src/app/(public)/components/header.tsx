@@ -1,5 +1,6 @@
 "use client";
 
+import { dashboardHome } from "@/lib/dashboard";
 import { Menu, X } from "lucide-react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import Link from "next/link";
@@ -41,7 +42,7 @@ export default function Header() {
         ))}
       </nav>
       {user ? (
-        <Action href={"/dashboard/" + user.role.toLowerCase()}>Dashboard</Action>
+        <Action href={dashboardHome[user.role]}>Dashboard</Action>
       ) : (
         <Action href="/login">Get Started</Action>
       )}
