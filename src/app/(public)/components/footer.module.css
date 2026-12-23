@@ -1,0 +1,168 @@
+.footer {
+  color: white;
+  border-top: 5px solid var(--lime);
+  background: #111 url("/bg/offer-bg.png") center / cover;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.1fr;
+  gap: 3vw;
+  padding-block: clamp(48px, 5.6vw, 80px);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.intro p {
+  max-width: 24rem;
+  margin-bottom: 12px;
+  line-height: 1.65;
+}
+
+.footer .columns h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0 16px;
+  text-transform: none;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.columns h2::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+
+.columns ul,
+.bottom {
+  color: #b2b5bf;
+}
+
+.columns li a,
+.bottom a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  transition: color 0.2s;
+}
+
+.columns li a::before {
+  content: "";
+  width: 7px;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.2s;
+}
+
+.columns li a:is(:hover, :focus-visible)::before {
+  width: 14px;
+}
+
+.columns li a:is(:hover, :focus-visible),
+.bottom a:is(:hover, :focus-visible),
+.locations svg {
+  color: var(--lime);
+}
+
+.locations p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.locations ul {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 14rem;
+  gap: 8px 12px;
+  margin-top: 6px;
+}
+
+.divider {
+  border-top: 1px solid #ffffff20;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 12px;
+  font-size: 14px;
+}
+
+.pitch {
+  position: relative;
+  height: max(140px, 18.625vw);
+  background: url("/bg/footer-bg.png") center top / max(752px, 100%) 100%
+    no-repeat;
+}
+
+.ball {
+  position: absolute;
+  width: clamp(52px, 6vw, 98px);
+  bottom: 8%;
+  left: 50%;
+  translate: -50% 0;
+  filter: drop-shadow(0 4px 3px #0005);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ball {
+    bottom: 74%;
+    transform: scale(0.24);
+    transform-origin: bottom;
+    transition:
+      bottom 3s ease-out,
+      transform 3s ease-out;
+  }
+
+  .footer:is(:hover, :focus-within) .ball {
+    bottom: 8%;
+    transform: scale(1) rotate(360deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: 1fr 1fr 1.3fr;
+    gap: 24px;
+  }
+  .intro {
+    grid-column: 1 / -1;
+  }
+  .intro p {
+    max-width: 36rem;
+  }
+  .bottom {
+    flex-wrap: wrap;
+  }
+  .bottom span:nth-child(2) {
+    order: 1;
+    width: 100%;
+  }
+}
+
+@media (max-width: 580px) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+    padding-block: 32px;
+  }
+  .locations {
+    grid-column: 1 / -1;
+  }
+  .locations ul {
+    max-width: none;
+  }
+}

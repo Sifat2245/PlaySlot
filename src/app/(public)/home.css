@@ -11,9 +11,7 @@
   header,
   nav,
   .brand,
-  .action,
-  .actions,
-  footer .wrap {
+  .actions {
     display: flex;
     align-items: center;
   }
@@ -35,14 +33,12 @@
     gap: 32px;
     font-weight: 500;
   }
-  nav a,
-  footer a {
+  nav a {
     padding-block: 12px;
     transition: color 0.2s;
   }
   nav a:first-child,
-  nav a:hover,
-  footer a:hover {
+  nav a:hover {
     color: var(--lime);
   }
   .toggle {
@@ -51,56 +47,6 @@
   button,
   summary {
     cursor: pointer;
-  }
-  .action {
-    --fill: var(--color-lime-hover);
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    display: inline-flex;
-    white-space: nowrap;
-    gap: 12px;
-    padding: 6px 6px 6px 24px;
-    color: #202020;
-    border-radius: 10px;
-    background: var(--lime);
-    font-weight: 500;
-  }
-  .action::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0 auto 0 0;
-    width: 90px;
-    background: var(--fill);
-    clip-path: polygon(17% 0, 94% 0, 72% 100%, 30% 100%, 28% 74%, 18% 100%, 0 100%, 0 70%, 20% 32%, 11% 33%);
-    transition: width 0.6s ease, clip-path 0.6s ease;
-  }
-  .action svg {
-    padding: 9px;
-    color: white;
-    background: var(--color-olive);
-    border-radius: 9px;
-    transition: background-color 0.6s ease;
-  }
-  .light {
-    --fill: #eaedf0;
-    background: white;
-  }
-  .light svg {
-    background: #292929;
-  }
-  .action:is(:hover, :focus-visible)::before {
-    width: 100%;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 30% 100%, 28% 100%, 18% 100%, 0 100%, 0 70%, 0 32%, 0 33%);
-  }
-  .action:is(:hover, :focus-visible) svg {
-    background: #111;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .action::before, .action svg {
-      transition: none;
-    }
   }
   .stadium {
     background: var(--navy) url("/banner/banner-bg.jpg") center/100%
@@ -350,8 +296,7 @@
     background: #101010;
     color: white;
   }
-  .offers,
-  footer {
+  .offers {
     border-block: 6px solid var(--lime);
     background:
       url("/bg/offer-img-1.png") right top/auto 75% no-repeat,
@@ -477,22 +422,6 @@
   }
   .post img {
     height: 180px;
-  }
-  footer {
-    background: #111 url("/bg/footer-bg.png") center bottom/100% auto
-      no-repeat;
-    padding: 60px 0 12vw;
-  }
-  footer .wrap {
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-  footer p {
-    text-align: center;
-    margin: 24px auto;
-    width: 90%;
-    color: #ddd;
   }
   @media (prefers-reduced-motion: no-preference) {
     .pitch > div {
@@ -677,9 +606,6 @@
     }
     .result img {
       display: none;
-    }
-    footer .wrap {
-      flex-direction: column;
     }
   }
 }

@@ -3,30 +3,18 @@ import { useState } from "react";
 import { MapPin, Layers, Zap } from "lucide-react";
 import { useForm } from "react-hook-form";
 
-const turfs = [
-  ["Turf Arena A1", "Mirpur", "Artificial turf", 5, 1200],
-  ["Stadium Court B3", "Banani", "Hybrid grass", 7, 1800],
-  ["Elite Pitch C2", "Uttara", "Natural grass", 11, 3000],
-  ["Indoor Arena D1", "Dhanmondi", "Indoor turf", 5, 1400],
-  ["Velocity Arena", "Gulshan", "Artificial turf", 7, 2200],
-] as const;
-const slots = [
-  "06:00",
-  "07:00",
-  "08:00",
-  "09:00",
-  "10:00",
-  "11:00",
-  "16:00",
-  "17:00",
-  "18:00",
-  "19:00",
-  "20:00",
-  "21:00",
-];
-export default function Booking() {
-  const [index, select] = useState(0);
-  const [name, , , size, price] = turfs[index];
+export type Turf = {
+  id: string;
+  name: string;
+  area: string;
+  surface: string;
+  players: number;
+  price: number;
+  slots: { time: string; available: boolean }[];
+};
+export default function Booking({ turfs }: { turfs: Turf[] }) {
+  const [selectedId, select] = useState<string>();
+  const selected = turfs.find((turf) => turf.id === selectedId) ?? turfs[0];
   const [summary, setSummary] = useState("");
   const { register, handleSubmit, resetField } = useForm<{
     name: string;
@@ -34,6 +22,13 @@ export default function Booking() {
     date: string;
     time: string;
   }>();
+  if (!selected)
+    return (
+      <section id="turfs" className="wrap block-space">
+        <h2>No turfs available</h2>
+      </section>
+    );
+  const { name, players: size, price, slots } = selected;
   return (
     <section id="turfs" className="wrap block-space">
       <small>Demo court booking</small>
@@ -42,18 +37,22 @@ export default function Booking() {
       </h2>
       <div className="booking">
         <div className="choices">
-          {turfs.map(([title, area, surface, players], i) => (
+          {turfs.map(({ id, name: title, area, surface, players, slots }) => (
             <button
-              key={title}
-              aria-pressed={index === i}
+              key={id}
+              aria-pressed={selected.id === id}
               onClick={() => {
-                select(i);
+                select(id);
                 setSummary("");
                 resetField("time");
               }}
             >
               <b>{title}</b>
-              <mark>Available</mark>
+              <mark>
+                {slots.some((slot) => slot.available)
+                  ? "Available"
+                  : "Fully booked"}
+              </mark>
               <span>
                 <MapPin />
                 {area}
@@ -113,16 +112,16 @@ export default function Booking() {
           <fieldset>
             <legend>Select time slot</legend>
             <div>
-              {slots.map((slot, i) => (
-                <label key={slot}>
+              {slots.map(({ time, available }) => (
+                <label key={time}>
                   <input
                     type="radio"
                     required
-                    value={slot}
-                    disabled={(i + index) % 5 === 2}
+                    value={time}
+                    disabled={!available}
                     {...register("time")}
                   />
-                  {slot}
+                  {time}
                 </label>
               ))}
             </div>
@@ -130,7 +129,9 @@ export default function Booking() {
           <p>
             Booking total <strong>৳{price}</strong>
           </p>
-          <button>Preview booking</button>
+          <button disabled={!slots.some((slot) => slot.available)}>
+            Preview booking
+          </button>
           <output aria-live="polite">{summary}</output>
         </form>
       </div>
