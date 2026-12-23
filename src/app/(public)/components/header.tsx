@@ -35,7 +35,7 @@ export default function Header() {
           </Link>
         ))}
       </nav>
-      <Action href="/turfs">Get Started</Action>
+      <Action href="/login">Get Started</Action>
       <button
         className="toggle"
         onClick={() => setOpen(!open)}
