@@ -1,4 +1,5 @@
 "use client";
+
 import { useSearchParams } from "next/navigation";
 import { useRef, useState, startTransition, useOptimistic } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
@@ -10,11 +11,14 @@ import styles from "../turfs.module.css";
 
 function filterTurfs(turfs: Turf[], filters: URLSearchParams) {
   const query = filters.get("q")?.trim().toLowerCase() || "";
+
   const area = filters.get("area"),
     time = filters.get("time");
+
   const sizes = filters.get("size")?.split(",");
   const surfaces = filters.get("surface")?.split(",");
   const amenities = filters.get("amenities")?.split(",") || [];
+
   const results = turfs.filter(
     (t) =>
       (t.name + " " + t.area).toLowerCase().includes(query) &&
@@ -29,6 +33,7 @@ function filterTurfs(turfs: Turf[], filters: URLSearchParams) {
           (slot) => slot.available && (time === "open" || slot.time === time),
         )),
   );
+
   switch (filters.get("sort")) {
     case "low":
       return results.sort((a, b) => a.price - b.price);
@@ -47,6 +52,7 @@ export default function TurfDirectory({ turfs }: TurfListProps) {
   const filters = new URLSearchParams(query);
   const [open, setOpen] = useState(false);
   const top = useRef<HTMLDivElement>(null);
+
   const activeFilters = [
     "area",
     "size",
@@ -58,52 +64,70 @@ export default function TurfDirectory({ turfs }: TurfListProps) {
   ].flatMap((key) =>
     (filters.get(key)?.split(",") ?? []).map((value) => ({ key, value })),
   );
+
   const matches = filterTurfs(turfs, filters);
   const perPage = Number(filters.get("limit"));
   const limit = [6, 9, 12].includes(perPage) ? perPage : 6;
   const pages = Math.ceil(matches.length / limit);
+
   const page = Math.max(
     1,
     Math.min(pages, Math.floor(Number(filters.get("page"))) || 1),
   );
+
   const offset = (page - 1) * limit;
+
   function navigate(next: URLSearchParams, push = false) {
     const search = next.toString();
+
     startTransition(() => {
       setQuery(search);
       const url = location.pathname + (search ? "?" + search : "");
+
       if (push) window.history.pushState(null, "", url);
       else window.history.replaceState(null, "", url);
     });
   }
+
   function update(key: string, value: string) {
     const next = new URLSearchParams(window.location.search);
     next.delete("page");
+
     if (value) next.set(key, value);
     else next.delete(key);
+
     navigate(next);
   }
+
   function changePage(n: number) {
     const next = new URLSearchParams(filters);
+
     if (n === 1) next.delete("page");
     else next.set("page", String(n));
+
     navigate(next, true);
     showResults();
   }
+
   function showResults() {
     setOpen(false);
     top.current?.focus({ preventScroll: true });
     top.current?.scrollIntoView({ block: "start" });
   }
+
   function clear() {
     const next = new URLSearchParams();
+
     for (const key of ["sort", "limit"]) {
       const value = filters.get(key);
+
       if (value) next.set(key, value);
     }
+
     navigate(next);
     showResults();
   }
+
   return (
     <div
       className={`${styles.wrap} ${styles.directory}`}
@@ -183,7 +207,9 @@ export default function TurfDirectory({ turfs }: TurfListProps) {
                   time: value === "open" ? "Available" : value,
                   rating: value + " stars & above",
                 };
+
                 const label = labels[key] ?? value;
+
                 return (
                   <button
                     key={key + value}

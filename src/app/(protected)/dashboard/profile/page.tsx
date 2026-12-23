@@ -2,6 +2,7 @@ import ProfileSummary from "./components/profile-summary";
 import AccountSecurity from "./components/account-security";
 
 export const metadata = { title: "My profile" };
+
 export default function ProfilePage() {
   return (
     <>

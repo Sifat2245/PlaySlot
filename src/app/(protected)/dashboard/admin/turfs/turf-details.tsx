@@ -19,12 +19,14 @@ export default function TurfDetails({
 }) {
   const [action, set] = useState(initial);
   const change = useDecision(true, close);
+
   const labels: Record<string, string> = {
     suspend: "Suspend turf",
     restore: "Restore turf",
     activate: t.review ? "Approve turf" : "Activate turf",
     deactivate: t.review ? "Approve deactivation" : "Deactivate turf",
   };
+
   if (action)
     return (
       <Modal title={labels[action]} close={close}>
@@ -57,6 +59,7 @@ export default function TurfDetails({
         </div>
       </Modal>
     );
+
   return (
     <Modal title={t.name} drawer close={close}>
       <Image

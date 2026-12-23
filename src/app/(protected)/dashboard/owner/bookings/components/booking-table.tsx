@@ -3,8 +3,10 @@ import type { RequestRow } from "@/types/owner";
 import { Badge } from "../../../components/common";
 import { useOwner } from "../../components/owner-provider";
 import { money, displayDate, slotTime } from "@/lib/player";
+
 export default function BookingTable({ rows }: { rows: RequestRow[] }) {
   const { inspect } = useOwner();
+
   return (
     <table className="dash-table records owner-table">
       <thead>

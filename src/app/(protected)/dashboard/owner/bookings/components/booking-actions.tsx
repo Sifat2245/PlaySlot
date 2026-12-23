@@ -15,10 +15,12 @@ export default function BookingActions({
 }) {
   const [confirmPayment, setConfirmPayment] = useState(false);
   const [cash, setCash] = useState(false);
+
   const canRecord =
     b.direct &&
     b.payment === "Unpaid" &&
     (b.status === "Approved" || b.status === "Completed");
+
   if (canRecord && confirmPayment)
     return (
       <div className="review-confirm">
@@ -54,6 +56,7 @@ export default function BookingActions({
         </div>
       </div>
     );
+
   return (
     <div className="dash-actions">
       {paidRequest(b) && (

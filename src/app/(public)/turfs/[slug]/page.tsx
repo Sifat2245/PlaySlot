@@ -16,17 +16,21 @@ export function generateStaticParams() {
 async function getTurf(params: PageProps<"/turfs/[slug]">["params"]) {
   const { slug } = await params;
   const turf = await publicVenue(slug);
+
   if (!turf) notFound();
+
   return turf;
 }
 
 export async function generateMetadata({ params }: PageProps<"/turfs/[slug]">) {
   const turf = await getTurf(params);
+
   return { title: `${turf.name}, ${turf.area} | PlaySlot` };
 }
 
 export default async function TurfPage({ params }: PageProps<"/turfs/[slug]">) {
   const turf = await getTurf(params);
+
   return (
     <main className={styles.page}>
       <div className={styles.wrap}>

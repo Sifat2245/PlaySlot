@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import { usePreviewForm } from "../../components/use-preview-form";
 import type { ResetPasswordValues } from "@/types/auth";
@@ -12,6 +13,7 @@ import {
 export default function ResetPasswordForm() {
   const { register, errors, preview, submit, isReady, clearPreview } =
     usePreviewForm<ResetPasswordValues>();
+
   return (
     <form method="post" noValidate onSubmit={submit} onChange={clearPreview}>
       <Field

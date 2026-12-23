@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -21,8 +22,11 @@ export default function Overview() {
   const { profile } = useProfile();
   const { data, isError, refetch } = usePlayer("overview");
   const [selected, select] = useState<PlayerBooking | null>(null);
+
   if (!data) return <LoadState failed={isError} retry={refetch} />;
+
   const { summary, items } = data;
+
   return (
     <>
       <div className="dash-heading">

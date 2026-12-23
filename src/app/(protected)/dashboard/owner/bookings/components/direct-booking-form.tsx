@@ -24,39 +24,52 @@ export default function DirectBookingForm({
   onBooked,
 }: Props) {
   const { today, notify } = useOwner();
+
   const [id, setId] = useState(
     turfs.find((t) => t.id === initialTurf)?.id ?? turfs[0].id,
   );
+
   const turf = turfs.find((t) => t.id === id);
   const [day, setDay] = useState(initial.slice(0, 10));
   const [key, select] = useState(initial.includes("T") ? initial : "");
   const last = shift(today, (turf?.horizon ?? 1) - 1);
   const date = day >= today && day <= last ? day : today;
+
   const now = useSyncExternalStore(subscribeToClock, getDhakaDateTime).replace(
     " ",
     "T",
   );
+
   const report = useReport<Record<string, CalendarCell>>("slots", { id, date });
+
   const slots = Object.values(report.data ?? {})
     .filter(
       (s) => s.key.startsWith(date) && s.key > now && !s.booking && !s.reason,
     )
     .sort((a, b) => a.key.localeCompare(b.key));
+
   const slot = slots.find((s) => s.key === key);
+
   const change = useCommand((message) => {
     notify(message);
     close();
     onBooked(id, date);
   });
+
   if (!turf) return <p role="alert">This turf is no longer available.</p>;
+
   const price = slot && (slot.price ?? slotPrice(turf.price, slot.duration));
+
   return (
     <form
       className="dash-form owner-fields direct-booking"
       onSubmit={(e) => {
         e.preventDefault();
+
         if (!slot || !price || change.isPending) return;
+
         const data = new FormData(e.currentTarget);
+
         change.mutate(
           {
             action: "book",

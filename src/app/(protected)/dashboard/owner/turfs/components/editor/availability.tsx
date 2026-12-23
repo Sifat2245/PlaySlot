@@ -1,5 +1,6 @@
 import OperatingHours from "../../../components/operating-hours";
 import type { VenueInput } from "@/types/owner";
+
 export default function Availability({
   turf: t,
   editing,

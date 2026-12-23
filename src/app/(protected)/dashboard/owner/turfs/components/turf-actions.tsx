@@ -12,11 +12,14 @@ export default function TurfActions({ turf }: { turf: Listing }) {
   const [deleting, setDeleting] = useState(false);
   const { notify } = useOwner();
   const close = () => setDeleting(false);
+
   const action = useCommand((m) => {
     close();
     notify(m);
   });
+
   const path = "/dashboard/owner/turfs/" + turf.id;
+
   return (
     <>
       <Link href={path}>

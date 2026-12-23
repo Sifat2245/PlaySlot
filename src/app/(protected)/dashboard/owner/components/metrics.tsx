@@ -10,8 +10,10 @@ import {
 } from "lucide-react";
 import { money } from "@/lib/player";
 import { useOwner } from "./owner-provider";
+
 export default function Metrics({ bookings = false }: { bookings?: boolean }) {
   const { counts, income, turfs, schedule, occupancy } = useOwner();
+
   const common = [
     {
       label: "Total bookings",
@@ -24,6 +26,7 @@ export default function Metrics({ bookings = false }: { bookings?: boolean }) {
       Icon: Clock3,
     },
   ];
+
   const cards = bookings
     ? [
         ...common,
@@ -49,6 +52,7 @@ export default function Metrics({ bookings = false }: { bookings?: boolean }) {
         },
         { label: "Occupancy today", value: occupancy + "%", Icon: ChartPie },
       ];
+
   return (
     <div className={"dash-metrics " + (bookings ? "" : "owner-metrics")}>
       {cards.map(({ label, value, Icon }) => (

@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import type { BookingFilters } from "@/types/owner";
 import { TurfSelect } from "../../components/shared";
 import { useOwner } from "../../components/owner-provider";
+
 export default function Filters({
   filters: f,
   update,
@@ -12,6 +13,7 @@ export default function Filters({
   reset: () => void;
 }) {
   const { counts } = useOwner();
+
   return (
     <>
       <div className="history-tabs" role="group" aria-label="Booking status">

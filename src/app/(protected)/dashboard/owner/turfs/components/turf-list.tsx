@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import Pagination from "@/components/pagination";
 import { venueStatus } from "@/lib/owner/status";
@@ -8,29 +9,36 @@ import { Heading, NewTurf } from "../../components/shared";
 import TurfCard from "./turf-card";
 
 const defaults = { q: "", status: "", sport: "", sort: "Newest" };
+
 export default function TurfList() {
   const { turfs } = useOwner();
   const [filters, set] = useState(defaults);
   const [page, go] = useState(1);
+
   function change(part: Partial<typeof defaults>) {
     set({ ...filters, ...part });
     go(1);
   }
+
   const items = turfs.filter(
     (t) =>
       t.name.toLowerCase().includes(filters.q.trim().toLowerCase()) &&
       (!filters.status || venueStatus(t) === filters.status) &&
       (!filters.sport || t.sport === filters.sport),
   );
+
   if (filters.sort === "Oldest") items.reverse();
+
   if (filters.sort.startsWith("Price"))
     items.sort((a, b) =>
       filters.sort === "Price low to high"
         ? a.price - b.price
         : b.price - a.price,
     );
+
   const pages = Math.ceil(items.length / 6);
   const current = Math.min(page, pages);
+
   return (
     <>
       <Heading

@@ -3,14 +3,17 @@ import { useForm } from "react-hook-form";
 import { KeyRound } from "lucide-react";
 import Modal from "../../components/modal";
 import type { PasswordValues } from "@/types/player";
+
 export default function PasswordDialog({ close }: { close: () => void }) {
   const [preview, setPreview] = useState(false);
+
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
   } = useForm<PasswordValues>();
+
   return (
     <Modal title="Change password" close={close}>
       <form

@@ -9,10 +9,13 @@ export default function TurfFilters({
   clear,
 }: TurfFiltersProps) {
   const areas = [...new Set(turfs.map((t) => t.area))].sort();
+
   const times = [
     ...new Set(turfs.flatMap((t) => t.slots.map((s) => s.time))),
   ].sort();
+
   const cap = Math.max(0, ...turfs.map((t) => t.price));
+
   const groups = [
     {
       name: "size",
@@ -32,6 +35,7 @@ export default function TurfFilters({
       options: [...new Set(turfs.flatMap((t) => t.amenities))].sort(),
     },
   ];
+
   return (
     <div className={styles.filters}>
       <div className="flex items-center justify-between">
@@ -89,6 +93,7 @@ export default function TurfFilters({
       </label>
       {groups.map(({ name, title, options }) => {
         const selected = filters.get(name)?.split(",") || [];
+
         return (
           <fieldset key={name}>
             <legend>{title}</legend>

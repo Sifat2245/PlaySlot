@@ -41,5 +41,6 @@ export default function Home() {
 
 async function FeaturedTurfs() {
   const listings = await publicDirectory("featured");
+
   return <Booking turfs={listings.slice(0, demo.featuredTurfs.length)} />;
 }

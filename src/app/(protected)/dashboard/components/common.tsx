@@ -10,6 +10,7 @@ export function Badge({ value }: { value: string }) {
     </span>
   );
 }
+
 export function Venue({ b }: { b: PlayerBooking }) {
   return (
     <span className="row-venue">
@@ -18,6 +19,7 @@ export function Venue({ b }: { b: PlayerBooking }) {
     </span>
   );
 }
+
 export function Receipt({
   b,
   compact = false,
@@ -38,6 +40,7 @@ export function Receipt({
     </a>
   );
 }
+
 export function Directions({ b }: { b: PlayerBooking }) {
   return (
     <a
@@ -51,6 +54,7 @@ export function Directions({ b }: { b: PlayerBooking }) {
     </a>
   );
 }
+
 export function LoadState({
   failed,
   retry,

@@ -1,13 +1,14 @@
 "use client";
+
 import { Check, Store, UserRound } from "lucide-react";
 import styles from "../../auth.module.css";
-import Link from "next/link";
-import { usePreviewForm } from "../../components/use-preview-form";
+import { useForm } from "react-hook-form";
+import { useRegister } from "@/hooks/api/auth";
+import { authError } from "@/services/auth.service";
 import type { SignupValues } from "@/types/auth";
 import {
   Field,
   Submit,
-  Preview,
   emailRules,
   newPasswordRules,
 } from "../../components/fields";
@@ -22,10 +23,20 @@ const roles = [
 }[];
 
 export default function SignupForm() {
-  const { register, errors, preview, submit, isReady, clearPreview } =
-    usePreviewForm<SignupValues>();
+  const signup = useRegister();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isReady },
+  } = useForm<SignupValues>();
+
   return (
-    <form method="post" noValidate onSubmit={submit} onChange={clearPreview}>
+    <form
+      method="post"
+      noValidate
+      onSubmit={handleSubmit((values) => signup.mutate(values))}
+    >
       <fieldset className={styles.field}>
         <legend className="sr-only">Account type</legend>
         <div className={styles.roles}>
@@ -88,13 +99,10 @@ export default function SignupForm() {
           error={errors.confirmPassword?.message}
         />
       </div>
-      <Submit disabled={!isReady}>Create account</Submit>
-      {preview && (
-        <Preview>
-          Preview only. No account was created.{" "}
-          <Link href="/login">Go to login</Link>
-        </Preview>
-      )}
+      <Submit disabled={!isReady || signup.isPending}>
+        {signup.isPending ? "Creating account…" : "Create account"}
+      </Submit>
+      {signup.isError && <p role="alert">{authError(signup.error)}</p>}
     </form>
   );
 }

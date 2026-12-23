@@ -7,6 +7,7 @@ export const sports = [
   "Volleyball",
   "Futsal",
 ] as const;
+
 export const surfaces = [
   "Artificial turf",
   "Hybrid grass",
@@ -17,6 +18,7 @@ export const surfaces = [
   "Wood",
   "Synthetic mat",
 ] as const;
+
 export const cities = [
   "Dhaka",
   "Chattogram",
@@ -30,6 +32,7 @@ export const cities = [
   "Narayanganj",
   "Cumilla",
 ] as const;
+
 export const facilities = [
   "Parking",
   "Washroom",
@@ -44,7 +47,9 @@ export const facilities = [
   "Showers",
   "Locker room",
 ] as const;
+
 export const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 export const reasons = [
   "Maintenance issue",
   "Venue unavailable",

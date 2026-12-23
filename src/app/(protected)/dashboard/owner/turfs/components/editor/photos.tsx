@@ -9,22 +9,30 @@ type Props = {
   busy: boolean;
   setBusy: (busy: boolean) => void;
 };
+
 export default function Photos({ photos, setPhotos, busy, setBusy }: Props) {
   const [error, setError] = useState("");
+
   async function upload(files: File[]) {
     if (!files.length) return;
+
     if (files.length + photos.length > 8) {
       setError("Choose up to 8 photos in total.");
       return;
     }
+
     setBusy(true);
     setError("");
+
     try {
       const next = [...photos];
+
       for (const file of files) {
         const src = await preparePhoto(file);
+
         if (!next.includes(src)) next.push(src);
       }
+
       setPhotos(next);
     } catch {
       setError(
@@ -34,6 +42,7 @@ export default function Photos({ photos, setPhotos, busy, setBusy }: Props) {
       setBusy(false);
     }
   }
+
   return (
     <section className="dash-box owner-panel">
       <h2>Court photos</h2>

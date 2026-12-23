@@ -1,4 +1,5 @@
 import { facilities } from "@/lib/owner/options";
+
 export default function Facilities({ items }: { items: string[] }) {
   return (
     <section className="dash-box owner-panel">

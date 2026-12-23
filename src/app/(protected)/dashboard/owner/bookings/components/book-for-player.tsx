@@ -23,9 +23,11 @@ export default function BookForPlayer({
   const { turfs } = useOwner();
   const [initial, setInitial] = useState<string>();
   const active = turfs.filter((t) => t.active);
+
   const canBook = turf
     ? turf.active && selected.length === 1
     : active.some((t) => t.id === initialTurf);
+
   return (
     <>
       {canBook && (

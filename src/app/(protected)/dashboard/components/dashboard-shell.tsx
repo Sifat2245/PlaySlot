@@ -1,4 +1,5 @@
 "use client";
+
 import { createContext, useContext } from "react";
 import { useDashboardProfile } from "./use-dashboard-profile";
 import Link from "next/link";
@@ -16,6 +17,8 @@ import {
   Users,
 } from "lucide-react";
 
+import { useSession } from "@/hooks/api/auth";
+import type { AuthUser } from "@/types/auth";
 import type { PlayerProfile } from "@/types/player";
 
 const playerMenu = [
@@ -28,6 +31,7 @@ const playerMenu = [
   { name: "Payments", href: "/dashboard/player/payments", icon: CreditCard },
   { name: "My profile", href: "/dashboard/profile", icon: CircleUserRound },
 ];
+
 const ownerMenu = [
   { name: "Overview", href: "/dashboard/owner", icon: LayoutDashboard },
   { name: "My turfs", href: "/dashboard/owner/turfs", icon: Store },
@@ -35,6 +39,7 @@ const ownerMenu = [
   { name: "Payments", href: "/dashboard/owner/payments", icon: CreditCard },
   { name: "Profile", href: "/dashboard/profile", icon: CircleUserRound },
 ];
+
 const adminMenu = [
   { name: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
   { name: "Users", href: "/dashboard/admin/users", icon: Users },
@@ -43,16 +48,21 @@ const adminMenu = [
   { name: "Payments", href: "/dashboard/admin/payments", icon: CreditCard },
   { name: "Profile", href: "/dashboard/profile", icon: CircleUserRound },
 ];
+
 const ProfileContext = createContext<{
   role: string;
   profile: PlayerProfile;
   save: (p: PlayerProfile) => void;
 } | null>(null);
+
 export function useProfile() {
   const value = useContext(ProfileContext);
+
   if (!value) throw Error("Missing player profile");
+
   return value;
 }
+
 export function Avatar({ profile }: { profile: PlayerProfile }) {
   return (
     <span className="dash-avatar">
@@ -70,32 +80,46 @@ export function Avatar({ profile }: { profile: PlayerProfile }) {
     </span>
   );
 }
+
 export default function DashboardShell({
   children,
-  sessionRole,
-  member,
+  user,
 }: {
-  member: PlayerProfile & { id: string };
-  sessionRole: "admin" | "owner" | "player";
+  user: AuthUser;
   children: React.ReactNode;
 }) {
+  const session = useSession(user);
+  const member = session.data ?? user;
+  const sessionRole = member.role.toLowerCase();
   const segments = useSelectedLayoutSegments();
   const current = "/dashboard/" + segments.join("/");
+
   const { profile, save, ready, role } = useDashboardProfile(
     member,
     sessionRole,
   );
-  if (sessionRole && segments[0] !== sessionRole && segments[0] !== "profile")
+
+  if (session.data === null) redirect("/login");
+
+  if (member.id !== user.id) {
+    return <Link href="/">Account changed. Return home</Link>;
+  }
+
+  if (segments[0] !== sessionRole && segments[0] !== "profile")
     redirect("/dashboard/" + sessionRole);
+
   const menu =
     role === "Admin" ? adminMenu : role === "Owner" ? ownerMenu : playerMenu;
+
   const active = menu.find(
     (m) =>
       m.href === current ||
       (m.name === "My turfs" && current.startsWith(m.href + "/")),
   );
+
   if (!["owner", "player", "profile", "admin"].includes(segments[0]))
     return children;
+
   return (
     <ProfileContext.Provider key={role} value={{ profile, save, role }}>
       <div className="player-dashboard" data-role={role}>
@@ -137,7 +161,7 @@ export default function DashboardShell({
               <Image src="/icons/football.svg" width={32} height={32} alt="" />
               PlaySlot
             </Link>
-            <span className="demo-label">Demo mode</span>
+            <span className="demo-label">Demo activity</span>
             <Link
               href="/dashboard/profile"
               className="dash-user"

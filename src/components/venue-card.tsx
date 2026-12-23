@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import styles from "./venue-card.module.css";
 
 type Metric = { icon: LucideIcon; label: string; value: ReactNode };
+
 type Props = {
   name: string;
   photo: string;
@@ -44,6 +45,7 @@ export default function VenueCard({
   const cover = (
     <Image src={photo} alt="" width={60} height={60} className={styles.cover} />
   );
+
   return (
     <article className={styles.card} aria-label={name} data-selected={selected}>
       <div className={styles.header}>

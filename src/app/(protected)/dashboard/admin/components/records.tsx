@@ -5,6 +5,7 @@ import { money, displayDate } from "@/lib/player";
 import type { View, Row } from "@/types/admin";
 import { Badge } from "../../components/common";
 import { Avatar } from "../../components/dashboard-shell";
+
 export const headings = {
   users: ["User", "Email", "Role", "Status", "Joined"],
   turfs: [
@@ -34,6 +35,7 @@ export const headings = {
     "Status",
   ],
 };
+
 function cells(r: Row, view: View) {
   if ("stats" in r)
     return [
@@ -46,6 +48,7 @@ function cells(r: Row, view: View) {
       <Badge key="state" value={r.block ? "Blocked" : "Active"} />,
       displayDate(r.memberSince),
     ];
+
   if ("image" in r)
     return [
       <span key="turf" className="admin-identity">
@@ -67,6 +70,7 @@ function cells(r: Row, view: View) {
       money(r.price),
       <Badge key="status" value={r.status} />,
     ];
+
   return view === "payments"
     ? [
         r.transaction || "#" + r.id,
@@ -87,6 +91,7 @@ function cells(r: Row, view: View) {
         <Badge key="state" value={r.status} />,
       ];
 }
+
 export function receiptLink(transaction: string, scope: "admin" | "owner") {
   return (
     "/api/" +
@@ -95,9 +100,11 @@ export function receiptLink(transaction: string, scope: "admin" | "owner") {
     encodeURIComponent(transaction)
   );
 }
+
 export function canDownload(status: string) {
   return ["Paid", "Refund pending", "Refunded"].includes(status);
 }
+
 export default function Records({
   rows,
   scope = "admin",
@@ -112,6 +119,7 @@ export default function Records({
   open: (r: Row, action?: string) => void;
 }) {
   const labels = headings[view];
+
   return (
     <table className="dash-table admin-table">
       <thead>
@@ -155,17 +163,19 @@ export default function Records({
                           <Menu.Item onClick={() => open(r)}>
                             View details
                           </Menu.Item>
-                          <Menu.Item onClick={() => open(r, "role")}>
-                            Change role
-                          </Menu.Item>
                           {r.id !== current && (
-                            <Menu.Item
-                              onClick={() =>
-                                open(r, r.block ? "unblock" : "block")
-                              }
-                            >
-                              {r.block ? "Unblock" : "Block"} user
-                            </Menu.Item>
+                            <>
+                              <Menu.Item onClick={() => open(r, "role")}>
+                                Change role
+                              </Menu.Item>
+                              <Menu.Item
+                                onClick={() =>
+                                  open(r, r.block ? "unblock" : "block")
+                                }
+                              >
+                                {r.block ? "Unblock" : "Block"} user
+                              </Menu.Item>
+                            </>
                           )}
                         </Menu.Popup>
                       </Menu.Positioner>

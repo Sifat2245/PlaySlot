@@ -20,6 +20,7 @@ type Props = {
   edit?: string;
   open: (key?: string) => void;
 };
+
 export default function Schedule({
   turf,
   date,
@@ -34,35 +35,46 @@ export default function Schedule({
     getDhakaDateTime,
     () => null,
   );
+
   const now = clock?.replace(" ", "T") || "";
+
   const { data, isError, refetch } = useReport<Record<string, CalendarCell>>(
     "slots",
     { id: turf.id, date },
   );
+
   const [selected, set] = useState<string[]>([]);
   const [blocking, block] = useState<"day" | "selected">();
+
   if (!data || !now) return <LoadState failed={isError} retry={refetch} />;
+
   const days = Array.from({ length: weekly ? 7 : 1 }, (_, i) => shift(date, i));
+
   const empty = new Set(
     days.flatMap((day) =>
       freeStarts(turf, day, data).map((h) => day + "T" + h),
     ),
   );
+
   const editable = (key: string) =>
     key > now &&
     key.slice(0, 10) <= last &&
     operating(turf, key, data[key]?.duration) &&
     !data[key]?.booking &&
     !data[key]?.reason;
+
   const dayKeys = [...Object.keys(data), ...empty].filter(
     (key) => key.startsWith(date) && editable(key),
   );
+
   const chosen = selected.filter((k) => data[k] && editable(k));
+
   function toggle(key: string) {
     set(
       chosen.includes(key) ? chosen.filter((k) => k !== key) : [...chosen, key],
     );
   }
+
   const legend = [
     "Available",
     "Reserved",
@@ -70,6 +82,7 @@ export default function Schedule({
     "Booked",
     "Blocked",
   ];
+
   return (
     <>
       <section className="owner-calendar dash-box">

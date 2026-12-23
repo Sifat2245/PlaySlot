@@ -11,6 +11,7 @@ type Props = Pick<
 > & {
   turf: Venue;
 };
+
 export default function OwnerVenueCard({
   turf,
   metrics,

@@ -8,8 +8,10 @@ export const statuses = [
   "Cancelled",
   "Rejected",
 ];
+
 const payments = ["Paid", "Processing", "Failed", "Refund pending", "Refunded"];
 const unique = (items: string[]) => [...new Set(items)].sort();
+
 export function report(
   data: Data,
   view: View,
@@ -19,12 +21,17 @@ export function report(
   const { accounts, courts, bookings, payments: transactions, current } = data;
   const sort = p.get("sort");
   const q = p.get("q")?.trim().toLowerCase().replace(/^#/, "") || "";
+
   const search = (...parts: string[]) =>
     parts.join(" ").toLowerCase().includes(q);
+
   const match = (key: string, s: string) => !p.get(key) || p.get(key) === s;
+
   const range = (s: string) =>
     s >= (p.get("from") || "") && s <= (p.get("to") || "9999-12-31");
+
   let items: Row[], metrics: Report["metrics"], options: Report["options"];
+
   if (view === "users") {
     const blocked = accounts.filter((u) => u.block).length;
     metrics = {
@@ -45,6 +52,7 @@ export function report(
         (search(u.name, u.email, u.phone) ||
           search(u.phone.replace(/\s/g, ""))),
     );
+
     if (sort === "Oldest first") items.reverse();
   } else if (view === "turfs") {
     const count = (s: string) => courts.filter((t) => t.status === s).length;
@@ -98,6 +106,7 @@ export function report(
     );
   } else {
     const by = (s: string) => transactions.filter((b) => b.payment === s);
+
     const gross = volume(transactions),
       refunded = sum(by("Refunded"));
     metrics = ownerPayments
@@ -149,9 +158,11 @@ export function report(
             : 0,
       );
   }
+
   const total = items.length,
     pages = Math.max(1, Math.ceil(total / 8)),
     page = Math.min(pages, Math.max(1, Math.floor(Number(p.get("page"))) || 1));
+
   return {
     metrics,
     options,

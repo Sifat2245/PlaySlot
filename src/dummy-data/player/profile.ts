@@ -1,4 +1,5 @@
 import type { PlayerProfile } from "@/types/player";
+
 export const player: PlayerProfile = {
   name: "Arif Hasan",
   email: "arif@playslot.example",
@@ -9,6 +10,7 @@ export const player: PlayerProfile = {
   provider: "Email",
   memberSince: "2025-04-12",
 };
+
 export const sports = [
   "Football",
   "Cricket",

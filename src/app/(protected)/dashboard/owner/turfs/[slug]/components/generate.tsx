@@ -5,13 +5,16 @@ import { useOwner } from "../../../components/owner-provider";
 import { useCommand } from "../../../components/api";
 import { Problem } from "../../../components/shared";
 import OperatingHours from "../../../components/operating-hours";
+
 type Props = {
   turf: Venue;
   close: () => void;
 };
+
 export default function Generate({ turf, close }: Props) {
   const { notify } = useOwner();
   const action = useCommand(notify);
+
   return (
     <Modal title="Generate slots" close={close}>
       <p className="dialog-note">

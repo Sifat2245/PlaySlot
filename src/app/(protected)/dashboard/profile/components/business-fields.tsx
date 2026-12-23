@@ -1,5 +1,6 @@
 import type { UseFormRegister } from "react-hook-form";
 import type { PlayerProfile } from "@/types/player";
+
 export default function BusinessFields({
   register,
   children,

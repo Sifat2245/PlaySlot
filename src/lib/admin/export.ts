@@ -1,8 +1,11 @@
 import type { Activity } from "@/types/admin";
+
 function quote(field: string) {
   const safe = /^\s*[=+@-]/.test(field) ? "'" + field : field;
+
   return '"' + safe.replaceAll('"', '""') + '"';
 }
+
 export function exportPayments(rows: Activity[]) {
   const lines = [
     [
@@ -28,6 +31,7 @@ export function exportPayments(rows: Activity[]) {
       b.paidOn,
     ]),
   ];
+
   return new Response(
     "\uFEFF" + lines.map((row) => row.map(quote).join(",")).join("\r\n"),
     {

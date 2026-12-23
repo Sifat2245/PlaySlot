@@ -9,20 +9,28 @@ export function analytics(
 ): Analytics {
   const roles = (role: string) =>
     accounts.filter((u) => u.role === role).length;
+
   function series(mode: string, growth = false): [string, number][] {
     const monthly = mode === "Monthly",
       step = mode === "Weekly" ? 7 : 1;
+
     const count = monthly ? 6 : step === 7 ? 8 : 14;
+
     const boundary = (i: number) => {
       if (!monthly) return shift(today, 1 + (i - count) * step);
+
       const d = new Date(today.slice(0, 7) + "-01");
       d.setUTCMonth(d.getUTCMonth() + i - count + 1);
+
       return d.toISOString().slice(0, 10);
     };
+
     return Array.from({ length: count }, (_, i) => {
       const from = boundary(i),
         to = boundary(i + 1);
+
       const inside = (day: string) => day >= from && day < to;
+
       return [
         monthly ? shortDate(from).split(" ").at(-1)! : shortDate(from),
         growth
@@ -31,6 +39,7 @@ export function analytics(
       ];
     });
   }
+
   return {
     metrics: {
       "Total users": accounts.length,

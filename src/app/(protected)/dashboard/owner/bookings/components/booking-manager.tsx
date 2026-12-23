@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Heading } from "../../components/shared";
@@ -16,13 +17,16 @@ const defaults = {
   sort: "latest",
   page: 1,
 };
+
 export default function BookingManager() {
   const search = useSearchParams();
+
   const [filters, set] = useState({
     ...defaults,
     turf: search.get("turf") || "",
     status: search.get("status") || "",
   });
+
   return (
     <>
       <Heading

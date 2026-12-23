@@ -12,8 +12,10 @@ export default function BookingResults({
   onPage: (page: number) => void;
 }) {
   const { data, isError, refetch } = useReport<Results>("bookings", filters);
+
   if (!data) return <LoadState failed={isError} retry={refetch} />;
   if (!data.total) return <div className="dash-empty">No bookings found.</div>;
+
   return (
     <>
       <BookingTable rows={data.items} />

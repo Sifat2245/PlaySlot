@@ -37,6 +37,7 @@ export async function receipt(
     size: 18,
     color: rgb(1, 1, 1),
   });
+
   const rows = [
     ["Transaction", b.transactionId],
     ["Booking", "#" + b.id],
@@ -48,6 +49,7 @@ export async function receipt(
     ["Payment status", b.payment],
     ["Amount", "BDT " + b.amount.toLocaleString("en-US")],
   ];
+
   rows.forEach(([label, value], i) => {
     const y = 464 - i * 42;
     page.drawText(label, { x: 36, y, font, size: 13, color: navy });
@@ -66,6 +68,7 @@ export async function receipt(
     size: 11,
     color: navy,
   });
+
   return new Response(new Uint8Array(await pdf.save()), {
     headers: {
       "Content-Type": "application/pdf",

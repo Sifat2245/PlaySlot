@@ -5,14 +5,18 @@ import { bookingKey } from "@/lib/owner/time";
 
 export const captured = (b: Activity) =>
   ["Paid", "Refunded", "Refund pending"].includes(b.payment);
+
 export const sum = (rows: Activity[]) =>
   rows.reduce((total, b) => total + b.amount, 0);
+
 export const volume = (rows: Activity[]) => sum(rows.filter(captured));
 
 function activity(b: RequestRow, owner: Member): Activity {
   const transaction =
     b.transaction || (b.direct && b.payment === "Paid" ? "OFF-" + b.id : "");
+
   const gateway = transaction && !b.direct && b.payment !== "Unpaid";
+
   return {
     ...b,
     owner,
@@ -23,17 +27,24 @@ function activity(b: RequestRow, owner: Member): Activity {
     refund: b.payment === "Refunded" ? "re_demo_" + transaction : undefined,
   };
 }
+
 export function platformData(store: OwnerStore, now: string) {
   const { users, others, playerBookings } = store.platform;
   const member = (id: string) => users.find((u) => u.id === id)!;
+
   const ownerFor = (id: string) =>
     users.find((u) => u.id === "owner-" + id) ?? member("owner");
+
   const venues = [...store.turfs, ...others];
   const bookings = store.bookings.map((b) => activity(b, ownerFor(b.turfId)));
+
   for (const b of playerBookings) {
     const venue = venues.find((t) => t.slug === b.slug);
+
     if (!venue) continue;
+
     const { name, email, phone } = member("player");
+
     bookings.push(
       activity(
         {
@@ -59,6 +70,7 @@ export function platformData(store: OwnerStore, now: string) {
       ),
     );
   }
+
   bookings.sort((a, b) => b.created.localeCompare(a.created));
   // Keep one record per gateway transaction, including after a refund.
   const payments = [
@@ -68,6 +80,7 @@ export function platformData(store: OwnerStore, now: string) {
         .map((b) => [b.transaction, b]),
     ).values(),
   ].sort((a, b) => b.paidOn.localeCompare(a.paidOn));
+
   const courts: Court[] = venues
     .filter((t) => !t.deleted)
     .map(({ photos, ...t }) => ({
@@ -85,18 +98,24 @@ export function platformData(store: OwnerStore, now: string) {
       volume: volume(payments.filter((b) => b.turfId === t.id)),
     }))
     .sort((a, b) => Number(!!b.review) - Number(!!a.review));
+
   const accounts: Account[] = users
     .map((u) => {
       const owned = courts.filter((t) => t.owner.id === u.id);
+
       const matches = (b: Activity) =>
         u.role === "Turf Owner"
           ? b.owner.id === u.id
           : b.player.email === u.email;
+
       const rows = bookings.filter(matches);
+
       const net = sum(
         payments.filter((b) => matches(b) && b.payment === "Paid"),
       );
+
       const stats: Account["stats"] = {};
+
       if (u.role === "Player")
         Object.assign(stats, {
           "Total bookings": rows.length,
@@ -107,6 +126,7 @@ export function platformData(store: OwnerStore, now: string) {
             .length,
           "Total spent": money(net),
         });
+
       if (u.role === "Turf Owner")
         Object.assign(stats, {
           "Total turfs": owned.length,
@@ -114,15 +134,18 @@ export function platformData(store: OwnerStore, now: string) {
           "Bookings received": rows.length,
           "Total earnings": money(net),
         });
+
       return { ...u, stats };
     })
     .sort((a, b) => b.memberSince.localeCompare(a.memberSince));
+
   return {
     accounts,
     courts,
     bookings,
     payments,
-    current: store.platform.current!,
+    current: store.role,
   };
 }
+
 export type Data = ReturnType<typeof platformData>;

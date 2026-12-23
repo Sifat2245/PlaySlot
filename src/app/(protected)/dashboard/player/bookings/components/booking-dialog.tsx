@@ -26,6 +26,7 @@ export default function BookingDialog({
 }) {
   const [action, setAction] = useState(initial);
   const client = useQueryClient();
+
   const change = useMutation({
     mutationFn: async (kind: BookingAction) => {
       const res = await fetch("/api/player", {
@@ -33,18 +34,22 @@ export default function BookingDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: b.id, action: kind }),
       });
+
       if (!res.ok)
         throw Error("Couldn’t update this booking. Close and retry.");
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ["player"] }),
   });
+
   const title =
     action === "cancel"
       ? "Cancel booking"
       : action === "pay"
         ? "Payment preview"
         : "Booking details";
+
   const paid = b.payment === "Paid";
+
   return (
     <Modal title={title} close={close}>
       <div className="dialog-venue">

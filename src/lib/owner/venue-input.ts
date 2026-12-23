@@ -5,6 +5,7 @@ import { cities, facilities, sports, surfaces } from "./options";
 export function text(value: unknown, max = 150) {
   if (typeof value !== "string" || !value.trim() || value.trim().length > max)
     throw Error("Check the required text fields and their lengths.");
+
   return value.trim();
 }
 
@@ -21,12 +22,15 @@ export function positive(value: unknown, max: number, whole = true) {
         max +
         ".",
     );
+
   return value;
 }
 
 function choice<T extends string>(value: unknown, options: readonly T[]) {
   const match = options.find((option) => option === value);
+
   if (!match) throw Error("Choose one of the available options.");
+
   return match;
 }
 
@@ -41,14 +45,17 @@ export function parseHours({
 }: Record<string, unknown>): OperatingHours {
   if (!isTime(open) || !isTime(close) || close <= open)
     throw Error("Closing time must be later than opening time.");
+
   if (
     typeof duration !== "number" ||
     !Number.isInteger(duration) ||
     duration < 1
   )
     throw Error("Enter a duration in whole minutes.");
+
   if (duration > minutes(close) - minutes(open))
     throw Error("The slot duration must fit between opening and closing.");
+
   if (
     !Array.isArray(days) ||
     !days.length ||
@@ -56,6 +63,7 @@ export function parseHours({
     days.some((day) => !Number.isInteger(day) || day < 0 || day > 6)
   )
     throw Error("Choose at least one operating day.");
+
   return { open, close, duration, days };
 }
 
@@ -64,17 +72,22 @@ const image =
 
 export function parseVenue(value: unknown): VenueInput {
   if (!value || typeof value !== "object") throw Error("Missing turf details.");
+
   const fields = value as Record<string, unknown>;
   const { map, photos, amenities } = fields;
+
   if (
     typeof map !== "string" ||
     map.length > 500 ||
     (map && (!URL.canParse(map) || !/^https?:\/\//i.test(map)))
   )
     throw Error("Enter a valid map URL.");
+
   const phone = text(fields.phone);
+
   if (!/^\+?[\d ()-]{7,25}$/.test(phone))
     throw Error("Enter a valid contact number.");
+
   if (
     !Array.isArray(photos) ||
     !photos.length ||
@@ -84,6 +97,7 @@ export function parseVenue(value: unknown): VenueInput {
     )
   )
     throw Error("Upload a cover image and up to seven additional photos.");
+
   if (!Array.isArray(amenities) || amenities.length > facilities.length)
     throw Error("Check the facilities list.");
 

@@ -17,6 +17,7 @@ export default function SummaryCards({
   payments?: boolean;
 }) {
   const spent = { label: "Total spent", value: money(s.spent), icon: Wallet };
+
   const cards = payments
     ? [
         spent,
@@ -33,6 +34,7 @@ export default function SummaryCards({
         { label: "Completed games", value: s.completed, icon: CircleCheck },
         spent,
       ];
+
   return (
     <div className={`dash-metrics ${payments ? "payment-metrics" : ""}`}>
       {cards.map(({ label, value, icon: Icon }) => (

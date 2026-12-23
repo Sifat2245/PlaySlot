@@ -22,12 +22,14 @@ function Facts({ items }: { items: Record<string, React.ReactNode> }) {
     </dl>
   );
 }
+
 type Props = {
   booking: RequestRow;
   reject: boolean;
   close: () => void;
   notify: (message: string) => void;
 };
+
 export default function BookingDrawer({
   booking: b,
   close,
@@ -35,17 +37,21 @@ export default function BookingDrawer({
   notify,
 }: Props) {
   const [rejecting, set] = useState(reject);
+
   const action = useCommand((message) => {
     close();
     notify(message);
   });
+
   if (rejecting)
     return (
       <Modal title="Reject booking" close={close}>
         <RejectForm booking={b} back={() => set(false)} action={action} />
       </Modal>
     );
+
   const paid = b.payment !== "Unpaid";
+
   return (
     <Modal title={"Booking #" + b.id} close={close} drawer>
       <div className="owner-person">

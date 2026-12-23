@@ -1,8 +1,10 @@
 import { useState } from "react";
 import Image from "next/image";
 import type { Venue } from "@/types/owner";
+
 export default function VenuePhotos({ turf }: { turf: Venue }) {
   const [current, select] = useState(0);
+
   return (
     <div className="detail-photos">
       <Image

@@ -21,6 +21,7 @@ export function generate(
   }: { hours?: Schedule; firstDay?: string } = {},
 ) {
   const { days, open, close, duration } = hours;
+
   if (
     open < t.open ||
     close > t.close ||
@@ -32,6 +33,7 @@ export function generate(
   const end = shift(today, t.horizon);
   const slots = store.slots[t.id];
   const byDate = new Map<string, Record<string, Slot>>();
+
   for (
     let date = firstDay < today ? today : firstDay;
     date < end;
@@ -39,20 +41,27 @@ export function generate(
   ) {
     if (days.includes(dayOf(date))) byDate.set(date, {});
   }
+
   for (const booking of store.bookings) {
     const day = byDate.get(booking.date);
+
     if (day && booking.turfId === t.id && occupies(booking))
       day[bookingKey(booking)] = { duration: booking.duration };
   }
+
   const starts = new Set(slotStarts(hours));
   const fullDay = open === t.open && close === t.close;
+
   for (const [key, slot] of Object.entries(slots)) {
     const day = byDate.get(key.slice(0, 10));
+
     if (!day || day[key]) continue;
+
     const time = key.slice(11);
     // A full schedule edit can move opening or closing past an old slot.
     const inRange =
       time >= open && minutes(time) + slot.duration <= minutes(close);
+
     if (
       key > now &&
       !slot.reason &&
@@ -65,19 +74,24 @@ export function generate(
   }
 
   let count = 0;
+
   for (const [date, day] of byDate) {
     for (const start of freeStarts(hours, date, day)) {
       const key = date + "T" + start;
+
       if (key <= now) continue;
+
       slots[key] = { duration };
       count++;
     }
   }
+
   return count;
 }
 
 export function rollBookingWindow(store: OwnerStore, now: string) {
   const today = now.slice(0, 10);
+
   if (store.scheduleDay >= today) return;
   // Only fill newly bookable days so manually removed slots stay removed.
   for (const t of store.turfs) {
@@ -86,5 +100,6 @@ export function rollBookingWindow(store: OwnerStore, now: string) {
         firstDay: shift(store.scheduleDay, t.horizon),
       });
   }
+
   store.scheduleDay = today;
 }

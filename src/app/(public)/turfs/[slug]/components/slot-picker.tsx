@@ -19,12 +19,14 @@ export default function SlotPicker({ turf }: TurfProps) {
     getDhakaDateTime,
     () => null,
   );
+
   const [chosenDate, setDate] = useState("");
   const [selected, setSelected] = useState("");
   const [preview, setPreview] = useState(false);
 
   const [today, currentTime] = (clock ?? "").split(" ");
   const tomorrow = today ? nextDay(today) : "";
+
   const nextAvailable =
     turf.schedule &&
     Object.keys(turf.schedule).find(
@@ -34,7 +36,9 @@ export default function SlotPicker({ turf }: TurfProps) {
           (s) => s.available && (d !== today || s.time > currentTime),
         ),
     );
+
   const hasToday = turf.slots.some((s) => s.available && s.time > currentTime);
+
   const date =
     chosenDate && chosenDate >= today
       ? chosenDate
@@ -43,15 +47,20 @@ export default function SlotPicker({ turf }: TurfProps) {
         : hasToday
           ? today
           : tomorrow;
+
   const slots = turf.schedule ? (turf.schedule[date] ?? []) : turf.slots;
+
   const available = slots.filter(
     (s) => s.available && (date !== today || s.time > currentTime),
   );
+
   const slot = available.find((s) => date + "T" + s.time === selected);
   const duration = slot?.duration ?? turf.duration ?? 60;
+
   const price = (slot?.price ?? slotPrice(turf.price, duration)).toLocaleString(
     "en-US",
   );
+
   const groups = [
     { label: "Morning", slots: slots.filter((s) => s.time < "12:00") },
     {
@@ -59,11 +68,13 @@ export default function SlotPicker({ turf }: TurfProps) {
       slots: slots.filter((s) => s.time >= "12:00"),
     },
   ];
+
   function changeDate(value: string) {
     setDate(value);
     setSelected("");
     setPreview(false);
   }
+
   return (
     <section className={styles.panel} aria-labelledby="slot-title">
       <div className={styles.title}>
@@ -75,6 +86,7 @@ export default function SlotPicker({ turf }: TurfProps) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
+
           if (slot) setPreview(true);
         }}
         onChange={() => setPreview(false)}
@@ -123,6 +135,7 @@ export default function SlotPicker({ turf }: TurfProps) {
                       {group.slots.map((s) => {
                         const expired = date === today && s.time <= currentTime;
                         const disabled = !s.available || expired;
+
                         const status = expired
                           ? "Past"
                           : !s.available
@@ -130,6 +143,7 @@ export default function SlotPicker({ turf }: TurfProps) {
                               ? "Blocked"
                               : "Booked"
                             : "Available";
+
                         return (
                           <label key={s.time} title={status}>
                             <input

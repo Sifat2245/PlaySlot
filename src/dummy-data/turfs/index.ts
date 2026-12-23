@@ -12,6 +12,7 @@ const times = [
   "20:00",
   "21:00",
 ];
+
 function demoSlots(offset: number) {
   return times.map((time, index) => ({
     time,

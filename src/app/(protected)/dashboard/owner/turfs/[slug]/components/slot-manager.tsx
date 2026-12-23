@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarPlus, ChevronLeft, ChevronRight, Plus } from "lucide-react";
@@ -15,6 +16,7 @@ export default function SlotManager({ id }: { id: string }) {
   const [generating, showGenerate] = useState(false);
   const [edit, open] = useState<string>();
   const turf = turfs.find((t) => t.id === id || t.slug === id);
+
   if (!turf)
     return (
       <Heading
@@ -26,7 +28,9 @@ export default function SlotManager({ id }: { id: string }) {
         </Link>
       </Heading>
     );
+
   const last = shift(today, turf.horizon - 1);
+
   return (
     <>
       <Heading title="Manage slots" subtitle={turf.name + " · Dhaka time"}>

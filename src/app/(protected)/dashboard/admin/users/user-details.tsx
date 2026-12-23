@@ -21,6 +21,7 @@ export default function UserDetails({
   const [action, set] = useState(initial);
   const change = useDecision(false, close);
   const status = u.block ? "Blocked" : "Active";
+
   const title =
     action === "role"
       ? "Change role"
@@ -29,6 +30,7 @@ export default function UserDetails({
         : action === "unblock"
           ? "Unblock user"
           : "User details";
+
   return (
     <Modal title={title} drawer={!action} close={close}>
       <div className="admin-identity">
@@ -69,11 +71,6 @@ export default function UserDetails({
                     ))}
                 </select>
               </label>
-              {self && (
-                <p className="dash-help">
-                  Changing your own role ends this session.
-                </p>
-              )}
             </>
           ) : action === "block" ? (
             <>
@@ -135,19 +132,19 @@ export default function UserDetails({
               <Facts items={u.stats} />
             </>
           )}
-          <div className="dash-actions">
-            <button className="dash-button" onClick={() => set("role")}>
-              Change role
-            </button>
-            {!self && (
+          {!self && (
+            <div className="dash-actions">
+              <button className="dash-button" onClick={() => set("role")}>
+                Change role
+              </button>
               <button
                 className={"dash-button " + (u.block ? "secondary" : "danger")}
                 onClick={() => set(u.block ? "unblock" : "block")}
               >
                 {u.block ? "Unblock" : "Block"} user
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </>
       )}
     </Modal>

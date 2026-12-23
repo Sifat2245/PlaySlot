@@ -9,9 +9,11 @@ import styles from "../details.module.css";
 export default function VenueGallery({ turf }: TurfProps) {
   const photos = [turf.image, ...turf.gallery];
   const [index, select] = useState(0);
+
   function step(by: number) {
     select((current) => (current + by + photos.length) % photos.length);
   }
+
   return (
     <section className={styles.gallery} aria-label="Court photos">
       <div className={styles.venue}>

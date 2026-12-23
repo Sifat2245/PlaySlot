@@ -63,11 +63,13 @@ export type Venue = VenueInput & {
   review?: "activation" | "deactivation";
   deleted?: boolean;
 };
+
 export type Listing = Venue & {
   slotCount: number;
   revenue: number;
   protected: boolean;
 };
+
 export type RequestRow = {
   id: string;
   turfId: string;
@@ -89,17 +91,21 @@ export type RequestRow = {
   method: string;
   paidOn: string;
 };
+
 export type Slot = { duration: number; reason?: string; price?: number };
 export type CalendarCell = Slot & { key: string; booking?: RequestRow };
+
 export type OwnerStore = {
   platform: Platform;
   scheduleDay: string;
-  role?: "admin" | "owner" | "player" | "signed-out";
+  role: "admin" | "owner" | "player";
   turfs: Venue[];
   bookings: RequestRow[];
   slots: Record<string, Record<string, Slot>>;
 };
+
 export type Totals = Record<BookingStatus, number>;
+
 export type Overview = {
   today: string;
   turfs: Listing[];
@@ -109,12 +115,14 @@ export type Overview = {
   counts: Totals;
   occupancy: number;
 };
+
 export type Results = {
   items: RequestRow[];
   total: number;
   page: number;
   pages: number;
 };
+
 export type BookingFilters = {
   q: string;
   turf: string;

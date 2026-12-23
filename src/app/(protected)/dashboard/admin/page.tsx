@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { Analytics } from "@/types/admin";
@@ -7,9 +8,12 @@ import { useRegistry } from "./components/api";
 import Metrics from "./components/metrics";
 import Charts from "./components/charts";
 import Recent from "./components/recent";
+
 export default function AdminPage() {
   const { data, isError, refetch } = useRegistry<Analytics>("overview");
+
   if (!data) return <LoadState failed={isError} retry={refetch} />;
+
   return (
     <>
       <div className="dash-heading">

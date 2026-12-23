@@ -10,28 +10,37 @@ function slotKey(key: unknown) {
     !isTime(key.slice(11))
   )
     throw Error("Invalid slot date or time.");
+
   return key;
 }
 
 export function parseCommand(input: unknown): Command {
   if (!input || typeof input !== "object") throw Error("Missing request.");
+
   const body = input as Record<string, unknown>;
   const { action } = body;
+
   if (action === "save") {
     const id = body.id === undefined ? undefined : text(body.id);
+
     return { action, id, values: parseVenue(body.values) };
   }
+
   const id = text(body.id);
+
   switch (action) {
     case "book": {
       const phone = text(body.phone, 25);
+
       if (
         !/^\+?[0-9 ()-]+$/.test(phone) ||
         !/^\d{7,15}$/.test(phone.replace(/\D/g, ""))
       )
         throw Error("Enter a valid player phone number.");
+
       if (typeof body.paid !== "boolean")
         throw Error("Choose a payment status.");
+
       return {
         action,
         id,

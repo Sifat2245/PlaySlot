@@ -6,6 +6,7 @@ import { protectedBooking } from "./manage";
 export function overview(store: OwnerStore, now: string): Overview {
   const today = now.slice(0, 10);
   const { bookings } = store;
+
   const counts: Totals = {
     Pending: 0,
     Approved: 0,
@@ -13,14 +14,18 @@ export function overview(store: OwnerStore, now: string): Overview {
     Cancelled: 0,
     Rejected: 0,
   };
+
   for (const b of bookings) counts[b.status]++;
+
   const sales = bookings.filter(
     (b) => b.payment === "Paid" && ["Completed", "Approved"].includes(b.status),
   );
+
   const turfs = store.turfs
     .filter((t) => !t.deleted)
     .map((t) => {
       const rows = bookings.filter((b) => b.turfId === t.id);
+
       return {
         ...t,
         slotCount: Object.keys(calendar(store, t, today, t.horizon)).length,
@@ -30,13 +35,16 @@ export function overview(store: OwnerStore, now: string): Overview {
           .reduce((sum, b) => sum + b.amount, 0),
       };
     });
+
   const slots = turfs
     .filter((t) => t.active)
     .flatMap((t) => Object.values(calendar(store, t, today, 1)))
     .filter((s) => !s.reason);
+
   const filled = slots.filter(
     (s) => s.booking && s.booking.status !== "Pending",
   ).length;
+
   return {
     today,
     turfs,
@@ -49,12 +57,14 @@ export function overview(store: OwnerStore, now: string): Overview {
     income: sales.map((b) => ({ date: b.paidOn, amount: b.amount })),
   };
 }
+
 export function bookingList(
   { bookings }: OwnerStore,
   p: URLSearchParams,
 ): Results {
   const query = p.get("q")?.trim().replace(/^#/, "").toLowerCase() || "";
   const digits = query.replace(/\D/g, "");
+
   const matches = bookings.filter(
     (b) =>
       (!p.get("turf") || p.get("turf") === b.turfId) &&
@@ -66,15 +76,20 @@ export function bookingList(
           /^[+0-9 ()-]+$/.test(query) &&
           b.player.phone.replace(/\D/g, "").includes(digits))),
   );
+
   const direction = p.get("sort") === "oldest" ? 1 : -1;
+
   matches.sort(
     (a, b) => direction * bookingKey(a).localeCompare(bookingKey(b)),
   );
+
   const pages = Math.max(1, Math.ceil(matches.length / 8));
+
   const page = Math.max(
     1,
     Math.min(pages, Math.floor(Number(p.get("page"))) || 1),
   );
+
   return {
     items: matches.slice((page - 1) * 8, page * 8),
     total: matches.length,

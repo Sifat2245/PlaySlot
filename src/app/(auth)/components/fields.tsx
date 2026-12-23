@@ -20,6 +20,7 @@ export const emailRules = {
     message: "Enter a valid email address.",
   },
 };
+
 export const newPasswordRules = {
   required: "Enter a password.",
   minLength: { value: 8, message: "Use at least 8 characters." },
@@ -37,11 +38,13 @@ export function Field({
   const [visible, toggle] = useState(false);
   const id = useId();
   const password = autoComplete.endsWith("password");
+
   const Icon = password
     ? LockKeyhole
     : autoComplete === "email"
       ? Mail
       : UserRound;
+
   return (
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>

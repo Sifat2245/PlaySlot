@@ -42,13 +42,16 @@ const fixtures: [number, number, number, BookingStatus, PaymentStatus][] = [
   [9, -39, 20, "Completed", "Paid"],
   [5, -42, 16, "Completed", "Paid"],
 ];
+
 export function demoBookings(anchor: string): PlayerBooking[] {
   const day = (offset: number) =>
     new Date(Date.parse(anchor + "T00:00:00Z") + offset * 86400000)
       .toISOString()
       .slice(0, 10);
+
   return fixtures.map(([index, offset, hour, status, payment], i) => {
     const venue = turfs[index];
+
     return {
       id: "BK-" + (1024 - i),
       venue: venue.name,

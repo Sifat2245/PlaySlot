@@ -6,26 +6,34 @@ import { useOwner } from "./owner-provider";
 function bucket(date: string, period: string) {
   if (period === "Monthly") return date.slice(0, 7) + "-01";
   if (period === "Weekly") return shift(date, -((dayOf(date) + 1) % 7));
+
   return date;
 }
+
 export default function Revenue() {
   const { income, today } = useOwner();
   const [period, choose] = useState("Daily");
   const [from, start] = useState(shift(today, -13));
   const [to, end] = useState(today);
   const totals = new Map<string, number>();
+
   const valid =
     from && to && from <= to && to <= today && from >= shift(today, -365);
+
   if (valid)
     for (let day = from; day <= to; day = shift(day, 1))
       totals.set(bucket(day, period), 0);
+
   for (const row of income) {
     if (row.date < from || row.date > to || !valid) continue;
+
     const key = bucket(row.date, period);
     totals.set(key, (totals.get(key) || 0) + row.amount);
   }
+
   const peak = Math.max(1, ...totals.values());
   const sum = Array.from(totals.values()).reduce((a, b) => a + b, 0);
+
   return (
     <section className="dash-box owner-panel">
       <div className="owner-heading">
@@ -86,6 +94,7 @@ export default function Revenue() {
                     timeZone: "UTC",
                   })
                 : shortDate(date);
+
             return (
               <div
                 key={date}

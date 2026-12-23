@@ -17,6 +17,7 @@ type Props = {
   close: () => void;
   go: (date: string) => void;
 };
+
 export default function SlotDialog({
   turf,
   slot,
@@ -28,10 +29,12 @@ export default function SlotDialog({
 }: Props) {
   const { notify } = useOwner();
   const [remove, set] = useState(false);
+
   const change = useCommand((m) => {
     notify(m);
     close();
   });
+
   const title = slot?.reason
     ? "Blocked slot"
     : remove
@@ -39,6 +42,7 @@ export default function SlotDialog({
       : slot
         ? "Edit slot"
         : "Add slot";
+
   return (
     <Modal title={title} close={close}>
       <p>{turf.name}</p>
@@ -80,6 +84,7 @@ export default function SlotDialog({
           remove={() => set(true)}
           done={(date) => {
             close();
+
             if (!slot) go(date);
           }}
         />

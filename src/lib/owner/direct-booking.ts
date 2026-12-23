@@ -14,9 +14,11 @@ export function recordPayment(
     (booking.status !== "Approved" && booking.status !== "Completed")
   )
     throw Error("This booking cannot accept an offline payment.");
+
   booking.payment = "Paid";
   booking.method = cash ? "Cash" : "Offline";
   booking.paidOn = today;
+
   return "Offline payment recorded.";
 }
 
@@ -29,15 +31,20 @@ export function bookForPlayer(
   const { key, name, phone, paid } = command;
   const [date, start] = key.split("T");
   const today = now.slice(0, 10);
+
   if (!turf.active) throw Error("Only active turfs can accept bookings.");
+
   if (key <= now || date >= shift(today, turf.horizon))
     throw Error("Choose a future slot within the booking window.");
 
   // Recheck the owner's selection against the live calendar before reserving it.
   const slot = calendar(store, turf, date, 1)[key];
+
   if (!slot || slot.booking || slot.reason)
     throw Error("This slot is no longer available. Choose another time.");
+
   const amount = slot.price ?? slotPrice(turf.price, slot.duration);
+
   if (amount !== command.price || slot.duration !== command.duration)
     throw Error("The slot changed. Review the updated time and price.");
 
@@ -60,7 +67,10 @@ export function bookForPlayer(
     method: "",
     paidOn: "",
   };
+
   if (paid) recordPayment(booking, today, command.cash);
+
   store.bookings.unshift(booking);
+
   return "Booking #" + booking.id + " confirmed for " + name + ".";
 }

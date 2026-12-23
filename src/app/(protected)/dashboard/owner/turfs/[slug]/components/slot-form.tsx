@@ -15,6 +15,7 @@ type Props = {
   done: (date: string) => void;
   remove: () => void;
 };
+
 export default function SlotForm({
   turf,
   initial,
@@ -26,26 +27,32 @@ export default function SlotForm({
 }: Props) {
   const { today, notify } = useOwner();
   const initialDate = initial.slice(0, 10);
+
   const [date, choose] = useState(
     initialDate >= today && initialDate <= last ? initialDate : today,
   );
+
   const { data, isError } = useReport<Record<string, CalendarCell>>("slots", {
     id: turf.id,
     date,
   });
+
   const change = useCommand((message) => {
     notify(message);
     done(date);
   });
+
   const options = freeStarts(turf, date, data ?? {})
     .map((h) => date + "T" + h)
     .filter((k) => k > now && operating(turf, k) && data && !data[k]);
+
   return (
     <form
       className="dash-form"
       onSubmit={(e) => {
         e.preventDefault();
         const form = new FormData(e.currentTarget);
+
         change.mutate({
           action: slot ? "edit" : "create",
           id: turf.id,

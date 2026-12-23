@@ -1,8 +1,10 @@
 import { useState } from "react";
 import type { Analytics } from "@/types/admin";
 import { money } from "@/lib/player";
+
 type Series = [string, number][];
 const palette = ["#eea835", "#3678df", "#00a67a", "#dd6679", "#8292ab"];
+
 function Trend({
   series,
   growth = false,
@@ -12,12 +14,15 @@ function Trend({
 }) {
   const max = Math.max(1, ...series.map((s) => s[1]));
   const heights = series.map(([, v]) => Math.round((100 * v) / max));
+
   const points = heights
     .map((v, i) => [(100 * i) / (heights.length - 1), 100 - v].join(","))
     .join(" ");
+
   const [index, set] = useState<number>();
   const selected = series[index ?? series.length - 1] ?? series.at(-1)!;
   const fmt = (v: number) => (growth ? v + " registrations" : money(v));
+
   return (
     <>
       <p className="admin-trend-label">
@@ -69,15 +74,20 @@ function Trend({
     </>
   );
 }
+
 function Ring({ series }: { series: Series }) {
   const total = series.reduce((s, item) => s + item[1], 0);
+
   const stops = series.map(([, n], i) => {
     const start =
       (100 * series.slice(0, i).reduce((sum, item) => sum + item[1], 0)) /
       (total || 1);
+
     const end = start + (100 * n) / (total || 1);
+
     return palette[i] + " " + start + "% " + end + "%";
   });
+
   return (
     <div className="admin-distribution">
       <div
@@ -100,8 +110,10 @@ function Ring({ series }: { series: Series }) {
     </div>
   );
 }
+
 export default function Charts({ charts: c }: { charts: Analytics["charts"] }) {
   const [mode, set] = useState("Daily");
+
   return (
     <div className="admin-charts">
       <section className="dash-box">

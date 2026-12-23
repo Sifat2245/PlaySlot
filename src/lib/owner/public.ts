@@ -1,5 +1,4 @@
 import { io } from "next/cache";
-import { cookies } from "next/headers";
 import { turfs } from "@/dummy-data/turfs";
 import { owner } from "@/dummy-data/owner/profile";
 import type { Turf, TurfSlot } from "@/types/turfs";
@@ -7,7 +6,7 @@ import type { OwnerStore, Venue } from "@/types/owner";
 import { rollBookingWindow } from "./generate";
 import { calendar } from "./slots";
 import { shift } from "./time";
-import { findSession, localNow, sessionKey } from "./session";
+import { dashboardStore, localNow } from "./session";
 
 function publicTurf(
   store: OwnerStore,
@@ -18,10 +17,12 @@ function publicTurf(
   const today = now.slice(0, 10);
   const schedule: Record<string, TurfSlot[]> = {};
   const cells = calendar(store, t, today, t.horizon);
+
   for (const key of Object.keys(cells).sort()) {
     const slot = cells[key];
     const [date, time] = key.split("T");
     const available = t.active && !slot.booking && !slot.reason && key > now;
+
     (schedule[date] ??= []).push({
       time,
       available,
@@ -30,9 +31,11 @@ function publicTurf(
       duration: slot.duration,
     });
   }
+
   const slots =
     Object.values(schedule).find((group) => group.some((s) => s.available)) ??
     [];
+
   return {
     id: t.id,
     slug: t.slug,
@@ -60,19 +63,25 @@ function publicTurf(
     lastDate: shift(today, t.horizon - 1),
   };
 }
+
 async function currentBusiness() {
   await io();
-  const jar = await cookies();
-  const store = findSession(jar.get(sessionKey)?.value);
+  const store = await dashboardStore().catch(() => undefined);
+
   if (store) rollBookingWindow(store, localNow());
+
   return store;
 }
+
 export async function publicDirectory(
   view: "directory" | "featured" = "directory",
 ): Promise<Turf[]> {
   const store = await currentBusiness();
+
   if (!store) return turfs;
+
   const ids = new Set(store.turfs.map((t) => t.id));
+
   return [
     ...store.turfs
       .filter((t) => t.active && !t.deleted)
@@ -84,18 +93,18 @@ export async function publicDirectory(
     ),
   ];
 }
+
 export async function publicVenue(slug: string): Promise<Turf | undefined> {
   const store = await currentBusiness();
   const venue = store?.turfs.find((t) => t.slug === slug);
+
   if (store && venue)
-    return venue.deleted ||
-      (!venue.active &&
-        store.role &&
-        store.role !== "owner" &&
-        store.role !== "admin")
+    return venue.deleted || (!venue.active && store.role === "player")
       ? undefined
       : publicTurf(store, venue, "detail");
+
   if (store?.platform.others.some((v) => v.slug === slug && !v.active))
     return undefined;
+
   return turfs.find((t) => t.slug === slug);
 }

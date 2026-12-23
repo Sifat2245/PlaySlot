@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +15,7 @@ import Photos from "./photos";
 import Facilities from "./facilities";
 
 const list = "/dashboard/owner/turfs";
+
 export default function TurfEditor({ id }: { id?: string }) {
   const { turfs, notify } = useOwner();
   const router = useRouter();
@@ -21,12 +23,15 @@ export default function TurfEditor({ id }: { id?: string }) {
   const [photos, setPhotos] = useState(turf?.photos || []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
   const save = useCommand((m) => {
     notify(m);
     router.push(list);
   });
+
   if (!turf)
     return <Link href={list}>Turf not found. Return to my turfs.</Link>;
+
   return (
     <>
       <Heading
@@ -37,6 +42,7 @@ export default function TurfEditor({ id }: { id?: string }) {
         className="owner-editor"
         onSubmit={(e) => {
           e.preventDefault();
+
           try {
             const values = readVenue(e.currentTarget, photos);
             setError("");

@@ -1,13 +1,18 @@
 "use client";
+
 import { Menu, X } from "lucide-react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import Action from "./action";
+import { useSession } from "@/hooks/api/auth";
 import Brand from "./brand";
+
 export default function Header() {
+  const { data: user } = useSession();
   const segment = useSelectedLayoutSegment();
   const [open, setOpen] = useState(false);
+
   return (
     <header>
       <Brand />
@@ -35,7 +40,11 @@ export default function Header() {
           </Link>
         ))}
       </nav>
-      <Action href="/login">Get Started</Action>
+      {user ? (
+        <Action href={"/dashboard/" + user.role.toLowerCase()}>Dashboard</Action>
+      ) : (
+        <Action href="/login">Get Started</Action>
+      )}
       <button
         className="toggle"
         onClick={() => setOpen(!open)}

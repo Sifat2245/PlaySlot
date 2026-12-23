@@ -16,11 +16,14 @@ export default function Modal({
 }) {
   const heading = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
     const el = dialog.current!;
     el.showModal();
+
     return () => el.close();
   }, []);
+
   return (
     <dialog
       ref={dialog}

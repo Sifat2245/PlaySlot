@@ -7,6 +7,7 @@ import styles from "../about.module.css";
 
 export default function AboutStory() {
   const [owner, setOwner] = useState(false);
+
   return (
     <section className={`${styles.wrap} ${styles.story}`}>
       <div className={styles.photo}>

@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import { usePreviewForm } from "../../components/use-preview-form";
 import type { ForgotPasswordValues } from "@/types/auth";
@@ -7,6 +8,7 @@ import { Field, Submit, Preview, emailRules } from "../../components/fields";
 export default function ForgotPasswordForm() {
   const { register, errors, preview, submit, isReady, clearPreview } =
     usePreviewForm<ForgotPasswordValues>();
+
   return (
     <form method="post" noValidate onSubmit={submit} onChange={clearPreview}>
       <Field

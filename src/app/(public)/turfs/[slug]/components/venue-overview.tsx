@@ -83,6 +83,7 @@ export default function VenueOverview({ turf }: TurfProps) {
       <ul className="flex flex-wrap gap-x-7 gap-y-4">
         {turf.amenities.map((item) => {
           const Icon = icons[item] ?? CircleCheck;
+
           return (
             <li className="flex items-center gap-2" key={item}>
               <Icon size={19} className="text-olive" />

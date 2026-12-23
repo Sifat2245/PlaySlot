@@ -4,6 +4,7 @@ import { displayDate } from "@/lib/player";
 import { useCommand } from "../../../components/api";
 import { useOwner } from "../../../components/owner-provider";
 import { Problem } from "../../../components/shared";
+
 type Props = {
   turf: Venue;
   keys: string[];
@@ -11,12 +12,15 @@ type Props = {
   close: () => void;
   done: () => void;
 };
+
 export default function BlockForm({ turf, keys, day, close, done }: Props) {
   const { notify } = useOwner();
+
   const change = useCommand((m) => {
     notify(m);
     done();
   });
+
   return (
     <Modal title={day ? "Block day" : "Block selected slots"} close={close}>
       <p>

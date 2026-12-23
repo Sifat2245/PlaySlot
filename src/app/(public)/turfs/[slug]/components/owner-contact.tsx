@@ -4,6 +4,7 @@ import styles from "../details.module.css";
 
 export default function OwnerContact({ turf }: TurfProps) {
   const { owner } = turf;
+
   return (
     <section className={styles.owner}>
       <h2>Turf owner</h2>

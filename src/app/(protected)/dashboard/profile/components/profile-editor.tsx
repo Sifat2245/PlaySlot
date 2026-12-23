@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import Modal from "../../components/modal";
 import BusinessFields from "./business-fields";
@@ -20,6 +21,7 @@ export default function ProfileEditor({ close }: { close: () => void }) {
     handleSubmit,
     formState: { errors },
   } = useForm<PlayerProfile>({ defaultValues: profile });
+
   function update(values: PlayerProfile) {
     try {
       save({ ...profile, ...values, name: values.name.trim(), avatar, logo });
@@ -28,6 +30,7 @@ export default function ProfileEditor({ close }: { close: () => void }) {
       setMessage("Couldn’t save to this browser. Check available storage.");
     }
   }
+
   return (
     <Modal title="Edit profile" close={close} size="large">
       <PhotoField value={avatar} onChange={setAvatar} />
@@ -50,7 +53,7 @@ export default function ProfileEditor({ close }: { close: () => void }) {
           <input
             required
             type="email"
-            readOnly={role === "Admin"}
+            readOnly
             autoComplete="email"
             {...register("email")}
           />

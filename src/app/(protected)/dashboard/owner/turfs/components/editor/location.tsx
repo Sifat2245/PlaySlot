@@ -1,5 +1,6 @@
 import type { VenueInput } from "@/types/owner";
 import { cities } from "@/lib/owner/options";
+
 export default function Location({ turf: t }: { turf: VenueInput }) {
   return (
     <section className="dash-box owner-panel">

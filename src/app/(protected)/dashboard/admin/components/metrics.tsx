@@ -13,6 +13,7 @@ import {
   CircleDollarSign,
 } from "lucide-react";
 import { money } from "@/lib/player";
+
 const icons = [
   Users,
   UserRound,
@@ -23,6 +24,7 @@ const icons = [
   Clock3,
   UserRoundX,
 ];
+
 function icon(label: string, i: number) {
   if (/volume|refunded|earnings/.test(label)) return CircleDollarSign;
   if (/Blocked|Suspended|Cancelled|Failed|Rejected/.test(label)) return Ban;
@@ -31,8 +33,10 @@ function icon(label: string, i: number) {
   if (/bookings/.test(label)) return CalendarDays;
   if (/refund/.test(label)) return RotateCcw;
   if (/turfs/.test(label)) return Store;
+
   return icons[i];
 }
+
 export default function Metrics({
   metrics,
 }: {
@@ -42,6 +46,7 @@ export default function Metrics({
     <div className="admin-stats" data-six={Object.keys(metrics).length === 6}>
       {Object.entries(metrics).map(([label, value], i) => {
         const Icon = icon(label, i);
+
         return (
           <div className="dash-box metric" key={label}>
             <div>

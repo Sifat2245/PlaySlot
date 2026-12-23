@@ -1,4 +1,5 @@
 "use client";
+
 import Image from "next/image";
 import { useState } from "react";
 import { Pencil, Store, UserRound, Trophy } from "lucide-react";
@@ -10,6 +11,7 @@ import ProfileEditor from "./profile-editor";
 export default function ProfileSummary() {
   const { profile: p, role } = useProfile();
   const [editing, setEditing] = useState(false);
+
   return (
     <>
       <section className="dash-box profile-panel">
@@ -42,7 +44,7 @@ export default function ProfileSummary() {
               </div>
               <div>
                 <dt>Phone number</dt>
-                <dd>{p.phone}</dd>
+                <dd>{p.phone || "Not provided"}</dd>
               </div>
               <div>
                 <dt>Address</dt>
@@ -70,15 +72,15 @@ export default function ProfileSummary() {
               <dl className="profile-data">
                 <div>
                   <dt>Business name</dt>
-                  <dd>{p.business}</dd>
+                  <dd>{p.business || "Not provided"}</dd>
                 </div>
                 <div>
                   <dt>Contact number</dt>
-                  <dd>{p.businessPhone}</dd>
+                  <dd>{p.businessPhone || "Not provided"}</dd>
                 </div>
                 <div>
                   <dt>Business address</dt>
-                  <dd>{p.businessAddress}</dd>
+                  <dd>{p.businessAddress || "Not provided"}</dd>
                 </div>
               </dl>
             </div>

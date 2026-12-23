@@ -1,4 +1,3 @@
-import { admin } from "./profile";
 import { owner } from "../owner/profile";
 import { player } from "../player/profile";
 import { turfs } from "../turfs";
@@ -13,12 +12,13 @@ export function platform(
   names: string[],
 ): Platform {
   const users: Member[] = [
-    { ...admin, id: "admin", role: "Admin" },
     { ...owner, id: "owner", role: "Turf Owner" },
     { ...player, id: "player", role: "Player" },
   ];
+
   others.forEach((venue, i) => {
     const { name, email, phone } = turfs.find((t) => t.id === venue.id)!.owner;
+
     users.push({
       ...owner,
       id: "owner-" + venue.id,
@@ -66,5 +66,6 @@ export function platform(
         : {}),
     });
   });
+
   return { users, others, playerBookings: demoBookings(today) };
 }

@@ -2,15 +2,18 @@ import { useState, useRef } from "react";
 import Image from "next/image";
 import { Camera, Store } from "lucide-react";
 import { Avatar, useProfile } from "../../components/dashboard-shell";
+
 type Props = {
   value?: string;
   logo?: boolean;
   onChange: (image: string) => void;
 };
+
 export default function PhotoField({ value, logo, onChange }: Props) {
   const { profile } = useProfile();
   const picker = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");
+
   async function upload(file?: File) {
     if (!file) return;
 
@@ -21,15 +24,18 @@ export default function PhotoField({ value, logo, onChange }: Props) {
       setMessage("Choose a JPG, PNG or WebP image up to 1 MB.");
       return;
     }
+
     try {
       const image = new window.Image();
       const url = URL.createObjectURL(file);
       image.src = url;
+
       try {
         await image.decode();
       } finally {
         URL.revokeObjectURL(url);
       }
+
       const reader = new FileReader();
       reader.onload = () => {
         onChange(String(reader.result));
@@ -41,6 +47,7 @@ export default function PhotoField({ value, logo, onChange }: Props) {
       setMessage("Invalid image. Choose another file.");
     }
   }
+
   return (
     <>
       {" "}

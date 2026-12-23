@@ -20,6 +20,7 @@ const defaults: ListFilters = {
   sort: "latest",
   page: 1,
 };
+
 const tabs = [
   "All bookings",
   "Upcoming",
@@ -28,6 +29,7 @@ const tabs = [
   "Cancelled",
   "Rejected",
 ];
+
 const columns = {
   bookings: [
     "Booking ID",
@@ -55,21 +57,28 @@ const columns = {
 export default function History({ view }: { view: "bookings" | "payments" }) {
   const payments = view === "payments";
   const [filters, set] = useState(defaults);
+
   const [dialog, select] = useState<{
     booking: PlayerBooking;
     initial?: BookingAction;
   } | null>(null);
+
   const { data, isError, refetch } = usePlayer(view, filters);
+
   const statuses = payments
     ? ["Paid", "Failed", "Refund pending", "Refunded"]
     : ["Upcoming", "Approved", "Pending", "Completed", "Cancelled", "Rejected"];
+
   const search = payments
     ? "Search by transaction ID"
     : "Search by turf or booking ID";
+
   function filter(changes: Partial<ListFilters>) {
     set((prev) => ({ ...prev, ...changes, page: 1 }));
   }
+
   const invalid = filters.from && filters.to && filters.from > filters.to;
+
   return (
     <>
       <div className="dash-heading">
@@ -193,6 +202,7 @@ export default function History({ view }: { view: "bookings" | "payments" }) {
                 {data.items.map((b) => {
                   const open = (initial?: BookingAction) =>
                     select({ booking: b, initial });
+
                   return (
                     <tr key={b.id}>
                       <td className="record-key">

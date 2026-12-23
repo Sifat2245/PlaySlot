@@ -27,6 +27,7 @@ function Panel({
     </section>
   );
 }
+
 export default function Recent({ data: d }: { data: Analytics }) {
   return (
     <div className="admin-recents">

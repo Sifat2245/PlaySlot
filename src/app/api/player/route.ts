@@ -1,37 +1,48 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findSession, sessionKey } from "@/lib/owner/session";
+import { dashboardStore } from "@/lib/owner/session";
 
 import { getDhakaDateTime } from "@/lib/date-time";
 import { canCancel, canPay, hasReceipt, startTime } from "@/lib/player";
 import type { PlayerResponse } from "@/types/player";
 import { receipt } from "./receipt";
 
-function playerStore(request: NextRequest) {
-  const store = findSession(request.cookies.get(sessionKey)?.value);
+async function playerStore() {
+  const store = await dashboardStore();
+
   return store?.role === "player" ? store.platform.playerBookings : undefined;
 }
+
 export async function GET(request: NextRequest) {
-  const bookings = playerStore(request);
+  const bookings = await playerStore();
+
   if (!bookings) return new NextResponse(null, { status: 403 });
+
   const params = request.nextUrl.searchParams;
 
   const download = params.get("receipt");
+
   if (download) {
     const b = bookings.find(
       (b) => b.transactionId === download && hasReceipt(b),
     );
+
     return b
       ? receipt(b)
       : new Response("Receipt unavailable", { status: 404 });
   }
+
   const now = Date.now();
+
   const upcoming = bookings
     .filter((b) => b.status === "Approved" && startTime(b) > now)
     .sort((a, b) => startTime(a) - startTime(b));
+
   const completed = bookings
     .filter((b) => b.status === "Completed")
     .sort((a, b) => startTime(b) - startTime(a));
+
   const paid = bookings.filter(hasReceipt);
+
   const summary = {
     total: bookings.length,
     upcoming: upcoming.length,
@@ -48,16 +59,21 @@ export async function GET(request: NextRequest) {
       0,
     ),
   };
+
   const view = params.get("view");
   const payments = view === "payments";
   const q = params.get("q")?.trim().toLowerCase().replace(/^#/, "") || "";
+
   const from = params.get("from"),
     to = params.get("to"),
     status = params.get("status");
+
   const date = (b: (typeof bookings)[number]) =>
     payments ? b.paymentDate : b.date;
+
   const filtered = bookings.filter((b) => {
     if (payments && b.payment === "Unpaid") return false;
+
     if (
       status &&
       status !== "All" &&
@@ -66,7 +82,9 @@ export async function GET(request: NextRequest) {
         : status !== (payments ? b.payment : b.status))
     )
       return false;
+
     if ((from && date(b) < from) || (to && date(b) > to)) return false;
+
     return (payments ? b.transactionId : b.id + " " + b.venue)
       .toLowerCase()
       .includes(q);
@@ -74,6 +92,7 @@ export async function GET(request: NextRequest) {
   // The overview uses creation order. Lists sort by game or transaction date.
   if (view !== "overview") {
     const factor = params.get("sort") === "oldest" ? 1 : -1;
+
     filtered.sort(
       (a, b) =>
         factor *
@@ -83,12 +102,15 @@ export async function GET(request: NextRequest) {
             : a.start.localeCompare(b.start))),
     );
   }
+
   const limit = view === "overview" ? 5 : 8;
   const pages = Math.max(1, Math.ceil(filtered.length / limit));
+
   const page = Math.max(
     1,
     Math.min(pages, Math.floor(Number(params.get("page"))) || 1),
   );
+
   const result: PlayerResponse = {
     summary,
     items: filtered.slice((page - 1) * limit, page * limit),
@@ -97,34 +119,45 @@ export async function GET(request: NextRequest) {
     pages,
     limit,
   };
+
   const response = NextResponse.json(result, {
     headers: { "Cache-Control": "private, no-store" },
   });
+
   return response;
 }
 
 export async function POST(request: NextRequest) {
-  const bookings = playerStore(request);
+  const bookings = await playerStore();
+
   if (!bookings) return new NextResponse(null, { status: 403 });
+
   const body = await request.json().catch(() => null);
   const today = getDhakaDateTime().slice(0, 10);
   const b = bookings.find((item) => item.id === body?.id);
+
   if (!b || !canCancel(b))
     return NextResponse.json(
       { error: "Booking is no longer eligible." },
       { status: 409 },
     );
+
   const { action } = body;
+
   if (action !== "cancel" && !(action === "pay" && canPay(b)))
     return NextResponse.json({ error: "Action unavailable." }, { status: 400 });
+
   b.updated = getDhakaDateTime().replace(" ", "T");
+
   if (action === "pay") {
     b.payment = "Paid";
     b.paymentDate = today;
   } else {
     b.status = "Cancelled";
     b.reason = "Cancelled by player";
+
     if (b.payment === "Paid") b.payment = "Refund pending";
   }
+
   return NextResponse.json({ ok: true });
 }

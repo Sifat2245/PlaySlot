@@ -3,6 +3,7 @@ import type { UseFormRegisterReturn } from "react-hook-form";
 export type LoginValues = { email: string; password: string };
 export type ForgotPasswordValues = Pick<LoginValues, "email">;
 export type ResetPasswordValues = { password: string; confirmPassword: string };
+
 export type SignupValues = LoginValues & ResetPasswordValues & {
   name: string;
   role: "player" | "owner";
@@ -15,4 +16,20 @@ export type FieldProps = {
   placeholder: string;
   autoComplete: "name" | "email" | "current-password" | "new-password";
   hint?: string;
+};
+
+export type AuthUser = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: "PLAYER" | "OWNER" | "ADMIN";
+  status: "ACTIVE" | "BLOCKED" | "DELETED";
+  createdAt: string;
+};
+
+export type AuthResponse = {
+  success: boolean;
+  message: string;
+  data: AuthUser;
 };

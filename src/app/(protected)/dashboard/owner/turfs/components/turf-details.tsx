@@ -20,14 +20,18 @@ export default function TurfDetails({
 }) {
   const { notify } = useOwner();
   const [confirm, setConfirm] = useState(false);
+
   const request = useCommand((m) => {
     notify(m);
     close();
   });
+
   const area = t.area + ", " + t.city;
+
   const address = t.address.toLowerCase().includes(area.toLowerCase())
     ? t.address
     : t.address + " · " + area;
+
   const facts = {
     Sport: t.sport + " · " + t.kind,
     Surface: t.surface,
@@ -44,6 +48,7 @@ export default function TurfDetails({
     Contact: t.phone,
     Facilities: t.amenities.join(", ") || "None listed",
   };
+
   return (
     <Modal size="large" title={t.name} close={close}>
       <VenuePhotos turf={t} />

@@ -8,14 +8,18 @@ import { Directions } from "../../components/common";
 
 function Countdown({ game }: { game: PlayerBooking }) {
   const [seconds, setSeconds] = useState<number>();
+
   useEffect(() => {
     const tick = () =>
       setSeconds(Math.max(0, Math.ceil((startTime(game) - Date.now()) / 1000)));
     tick();
     const interval = setInterval(tick, 1000);
+
     return () => clearInterval(interval);
   }, [game]);
+
   if (seconds === undefined) return null;
+
   return (
     <div className="game-clock" role="timer" aria-label="Kickoff countdown">
       {[
@@ -32,6 +36,7 @@ function Countdown({ game }: { game: PlayerBooking }) {
     </div>
   );
 }
+
 export default function NextGame({
   game,
   onView,

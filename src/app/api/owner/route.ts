@@ -1,66 +1,74 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { privateJson } from "@/lib/private-json";
 import { isDate } from "@/lib/date-time";
 import { parseCommand } from "@/lib/owner/command";
-import { findSession, localNow, sessionKey } from "@/lib/owner/session";
+import { dashboardStore, localNow } from "@/lib/owner/session";
 import { bookingList, overview } from "@/lib/owner/reports";
 import { manage } from "@/lib/owner/manage";
 import { rollBookingWindow } from "@/lib/owner/generate";
 import { ownerPayments } from "./payments";
 import { calendar } from "@/lib/owner/slots";
 
-function json(data: unknown, status = 200) {
-  return NextResponse.json(data, {
-    status,
-    headers: { "Cache-Control": "private, no-store" },
-  });
-}
-export function GET(req: NextRequest) {
-  const cookie = req.cookies.get(sessionKey)?.value;
-  const store = findSession(cookie);
+export async function GET(req: NextRequest) {
+  const store = await dashboardStore();
+
   if (store?.role !== "owner")
-    return json({ error: "Sign in as the turf owner." }, 403);
+    return privateJson({ error: "Sign in as the turf owner." }, 403);
+
   const now = localNow();
   const params = req.nextUrl.searchParams;
   const view = params.get("view");
+
   if (view === "payments") return ownerPayments(store, now, params);
+
   rollBookingWindow(store, now);
   let response;
-  if (view === "bookings") response = json(bookingList(store, params));
+
+  if (view === "bookings") response = privateJson(bookingList(store, params));
   else if (view === "slots") {
     const turf = store.turfs.find(
       (t) => t.id === params.get("id") && !t.deleted,
     );
+
     const date = params.get("date");
+
     if (!turf || !isDate(date))
-      return json({ error: "Check the turf and date." }, 400);
-    response = json(calendar(store, turf, date, 7));
-  } else response = json(overview(store, now));
+      return privateJson({ error: "Check the turf and date." }, 400);
+
+    response = privateJson(calendar(store, turf, date, 7));
+  } else response = privateJson(overview(store, now));
+
   return response;
 }
+
 export async function POST(req: NextRequest) {
   if (!req.headers.get("content-type")?.startsWith("application/json"))
-    return json({ error: "JSON required." }, 415);
+    return privateJson({ error: "JSON required." }, 415);
+
   let command;
+
   try {
     command = parseCommand(await req.json().catch(() => null));
   } catch (error) {
-    return json(
+    return privateJson(
       { error: error instanceof Error ? error.message : "Invalid request." },
       400,
     );
   }
-  const store = findSession(req.cookies.get(sessionKey)?.value);
-  if (!store)
-    return json({ error: "Demo session expired. Reload the dashboard." }, 409);
+
+  const store = await dashboardStore();
+
   if (store?.role !== "owner")
-    return json({ error: "Sign in as the turf owner." }, 403);
+    return privateJson({ error: "Sign in as the turf owner." }, 403);
+
   try {
     const now = localNow();
     rollBookingWindow(store, now);
     const message = manage(store, command, now);
-    return json({ message });
+
+    return privateJson({ message });
   } catch (error) {
-    return json(
+    return privateJson(
       { error: error instanceof Error ? error.message : "Action unavailable." },
       409,
     );

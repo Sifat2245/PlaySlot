@@ -3,6 +3,7 @@ import { reasons } from "@/lib/owner/options";
 import type { RequestRow } from "@/types/owner";
 import type { useCommand } from "../../components/api";
 import { Problem } from "../../components/shared";
+
 export default function RejectForm({
   booking: b,
   back,
@@ -14,6 +15,7 @@ export default function RejectForm({
 }) {
   const [reason, set] = useState("");
   const [custom, write] = useState("");
+
   return (
     <form
       className="dash-form"

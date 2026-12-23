@@ -1,4 +1,5 @@
 "use client";
+
 import { useEffect, useRef } from "react";
 import { CalendarDays, X } from "lucide-react";
 import type { TurfProps } from "@/types/turfs";
@@ -8,9 +9,11 @@ import action from "@/components/ui/action.module.css";
 
 export default function SlotDialog({ turf }: TurfProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
     if (window.location.hash === "#slots") dialog.current?.showModal();
   }, []);
+
   return (
     <>
       <button

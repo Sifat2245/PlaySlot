@@ -2,48 +2,50 @@ import "server-only";
 import { demoOwner } from "@/dummy-data/owner";
 import type { OwnerStore } from "@/types/owner";
 import { getDhakaDateTime } from "@/lib/date-time";
+import { authProfile } from "@/lib/auth-profile";
+import { getSessionUser } from "@/lib/session";
 
-export const sessionKey = "playslot-owner-demo";
 export const localNow = () => getDhakaDateTime().replace(" ", "T");
 
-// Each demo browser has an isolated, temporary business. Replace with the signed-in owner's database query.
+// Only dashboard activity is simulated. The backend owns identity and permissions.
 const runtime = globalThis as typeof globalThis & {
   ownerDemos?: Map<string, OwnerStore>;
 };
-const sessions = (runtime.ownerDemos ??= new Map<string, OwnerStore>());
-export function findSession(id?: string) {
-  const store = id ? sessions.get(id) : undefined;
-  if (store?.platform.current) {
-    const member = store.platform.users.find(
-      (u) => u.id === store.platform.current,
-    );
-    if (!member || member.block || roleId(member.role) !== store.role)
-      store.role = "signed-out";
+
+const stores = (runtime.ownerDemos ??= new Map<string, OwnerStore>());
+
+export async function dashboardStore() {
+  const user = await getSessionUser();
+
+  if (!user) return;
+
+  const role =
+    user.role === "ADMIN"
+      ? "admin"
+      : user.role === "OWNER"
+        ? "owner"
+        : "player";
+  const saved = stores.get(user.id);
+
+  if (saved?.role === role) return saved;
+
+  const store = demoOwner(localNow().slice(0, 10), role);
+
+  // Sample bookings reference these stable role IDs.
+  const member = store.platform.users.find((u) => u.id === role);
+
+  if (member) Object.assign(member, authProfile(user));
+  else if (role === "admin") {
+    store.platform.users.unshift({
+      ...authProfile(user),
+      id: role,
+      role: "Admin",
+    });
   }
+
+  if (stores.size >= 32) stores.delete(stores.keys().next().value!);
+
+  stores.set(user.id, store);
+
   return store;
-}
-export function ownerSession(cookie?: string) {
-  const saved = findSession(cookie);
-  if (saved && cookie) return { id: cookie, store: saved };
-  const id = crypto.randomUUID();
-  const store = demoOwner(localNow().slice(0, 10));
-  if (sessions.size >= 32) sessions.delete(sessions.keys().next().value!);
-  sessions.set(id, store);
-  return { id, store };
-}
-export function roleId(role: string) {
-  return role === "Admin"
-    ? "admin"
-    : role === "Turf Owner"
-      ? "owner"
-      : "player";
-}
-export function renewSession(id: string, store: OwnerStore) {
-  sessions.delete(id);
-  const next = crypto.randomUUID();
-  sessions.set(next, store);
-  return next;
-}
-export function forgetOwner(id: string) {
-  sessions.delete(id);
 }

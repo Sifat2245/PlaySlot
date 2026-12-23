@@ -5,6 +5,7 @@ import { operating } from "@/lib/owner/time";
 import { money } from "@/lib/player";
 import type { CalendarCell, Venue } from "@/types/owner";
 import { useOwner } from "../../../components/owner-provider";
+
 type Props = {
   date: string;
   time: string;
@@ -17,13 +18,17 @@ type Props = {
   toggle: (key: string) => void;
   open: (key: string) => void;
 };
+
 function state(s?: CalendarCell) {
   if (s?.booking?.status === "Pending")
     return s.booking.payment === "Paid" ? "Pending approval" : "Reserved";
+
   if (s?.booking) return "Booked";
   if (s?.reason) return "Blocked";
+
   return s ? "Available" : "Add slot";
 }
+
 export default function SlotCell({
   date,
   time,
@@ -43,8 +48,10 @@ export default function SlotCell({
   const duration = slot?.duration ?? turf.duration;
 
   const past = key <= now;
+
   const disabled =
     !slot?.booking && (past || date > last || !operating(turf, key, duration));
+
   const label = disabled
     ? past
       ? "Past"
@@ -52,11 +59,14 @@ export default function SlotCell({
         ? "Outside window"
         : "Closed"
     : status;
+
   const available = !disabled && status === "Available";
+
   const detail =
     slot?.booking?.player.name ||
     slot?.reason ||
     (available ? money(slot?.price ?? slotPrice(turf.price, duration)) : "");
+
   return (
     <div
       className="slot-cell"

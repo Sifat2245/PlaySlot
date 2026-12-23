@@ -1,21 +1,28 @@
 "use client";
+
 import { slotPrice, formatSlotRange } from "@/lib/date-time";
 import type { BookingFormValues } from "@/types/home";
 import { useState } from "react";
 import { useWatch, useForm } from "react-hook-form";
 import type { TurfProps } from "@/types/turfs";
+
 export default function BookingForm({ turf }: TurfProps) {
   const { name, players: size } = turf;
   const [summary, setSummary] = useState("");
+
   const { register, handleSubmit, control, resetField } =
     useForm<BookingFormValues>();
+
   const date = useWatch({ control, name: "date" });
   const time = useWatch({ control, name: "time" });
+
   const slots =
     turf.schedule && date ? (turf.schedule[date] ?? []) : turf.slots;
+
   const selected = slots.find((s) => s.time === time);
   const duration = selected?.duration ?? turf.duration ?? 60;
   const price = selected?.price ?? slotPrice(turf.price, duration);
+
   return (
     <form
       id="quick-booking"

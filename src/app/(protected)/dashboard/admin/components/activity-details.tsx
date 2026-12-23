@@ -5,6 +5,7 @@ import { Badge } from "../../components/common";
 import Modal from "../../components/modal";
 import { canDownload, receiptLink } from "./records";
 import Facts from "./facts";
+
 export default function ActivityDetails({
   scope = "admin",
   item: b,
@@ -18,6 +19,7 @@ export default function ActivityDetails({
 }) {
   const [transaction, set] = useState(payment);
   const player = b.player;
+
   const contact = {
     Player: player.name,
     Phone: player.phone,
@@ -26,11 +28,13 @@ export default function ActivityDetails({
     Owner: b.owner.name,
     "Owner phone": b.owner.phone,
   };
+
   const paid = {
     "Payment status": <Badge value={b.payment} />,
     Amount: money(b.amount),
     Method: b.payment === "Unpaid" ? "—" : b.method,
   };
+
   return (
     <Modal
       key={String(transaction)}

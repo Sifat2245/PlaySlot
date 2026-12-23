@@ -16,6 +16,7 @@ type Props = {
   toggle: (k: string) => void;
   open: (k: string) => void;
 };
+
 export default function SlotGrid({
   days,
   empty,
@@ -28,6 +29,7 @@ export default function SlotGrid({
   open,
 }: Props) {
   const weekly = days.length > 1;
+
   const rows = [
     ...new Set(
       [...empty, ...Object.keys(data)]
@@ -35,9 +37,12 @@ export default function SlotGrid({
         .map((key) => key.slice(11)),
     ),
   ].sort();
+
   function cell(date: string, time: string) {
     const key = date + "T" + time;
+
     if (!data[key] && !empty.has(key)) return <span key={key} />;
+
     return (
       <SlotCell
         key={key}
@@ -47,10 +52,12 @@ export default function SlotGrid({
       />
     );
   }
+
   if (!weekly)
     return (
       <div className="slot-daily">{rows.map((h) => cell(days[0], h))}</div>
     );
+
   return (
     <div className="week-scroll">
       <div className="slot-week">

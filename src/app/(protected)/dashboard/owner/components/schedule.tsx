@@ -1,8 +1,10 @@
 import { slotTime } from "@/lib/player";
 import { Badge } from "../../components/common";
 import { useOwner } from "./owner-provider";
+
 export default function Schedule() {
   const { schedule, inspect } = useOwner();
+
   return (
     <div className="owner-schedule">
       {schedule.length ? (

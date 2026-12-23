@@ -1,4 +1,5 @@
 "use client";
+
 import { createContext, useContext, useState, useEffect } from "react";
 import type { Overview, RequestRow } from "@/types/owner";
 import { LoadState } from "../../components/common";
@@ -9,12 +10,17 @@ type OwnerContext = Overview & {
   inspect: (booking: RequestRow, reject?: boolean) => void;
   notify: (message: string) => void;
 };
+
 const Context = createContext<OwnerContext | null>(null);
+
 export function useOwner() {
   const context = useContext(Context);
+
   if (!context) throw Error("Missing owner data");
+
   return context;
 }
+
 export default function OwnerProvider({
   children,
 }: {
@@ -23,12 +29,17 @@ export default function OwnerProvider({
   const { data, isError, refetch } = useReport<Overview>("overview");
   const [detail, set] = useState<{ booking: RequestRow; reject: boolean }>();
   const [notice, notify] = useState("");
+
   useEffect(() => {
     if (!notice) return;
+
     const id = setTimeout(() => notify(""), 4000);
+
     return () => clearTimeout(id);
   }, [notice]);
+
   if (!data) return <LoadState failed={isError} retry={refetch} />;
+
   return (
     <Context.Provider
       value={{

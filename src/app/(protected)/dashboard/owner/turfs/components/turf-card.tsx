@@ -8,6 +8,7 @@ import TurfDetails from "./turf-details";
 
 export default function TurfCard({ turf }: { turf: Listing }) {
   const [open, setOpen] = useState(false);
+
   return (
     <>
       <OwnerVenueCard

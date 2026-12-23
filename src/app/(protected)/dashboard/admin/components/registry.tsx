@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { RotateCcw, Download } from "lucide-react";
@@ -11,6 +12,7 @@ import Records from "./records";
 import UserDetails from "../users/user-details";
 import TurfDetails from "../turfs/turf-details";
 import ActivityDetails from "./activity-details";
+
 const copy = {
   users: [
     "Manage users",
@@ -33,11 +35,13 @@ const copy = {
     "Transaction or booking ID",
   ],
 };
+
 export default function Registry({
   view,
   scope = "admin",
 }: { view: View; scope?: "admin" } | { view: "payments"; scope: "owner" }) {
   const query = useSearchParams();
+
   const [filters, set] = useState<Filters>(() =>
     Object.fromEntries(
       [...query].filter(([key]) =>
@@ -58,9 +62,11 @@ export default function Registry({
       ),
     ),
   );
+
   const [selected, open] = useState<{ row: Row; action?: string }>();
   const close = () => open(undefined);
   const { data, isError, refetch } = useRegistry<Report>(view, filters, scope);
+
   const [title, description, placeholder] =
     scope === "owner"
       ? [
@@ -69,13 +75,16 @@ export default function Registry({
           "Transaction or booking ID",
         ]
       : copy[view];
+
   const field = (key: string) => ({
     value: filters[key] || "",
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       set({ ...filters, page: "1", [key]: e.target.value }),
   });
+
   const dates = view === "bookings" || view === "payments";
   const row = selected?.row;
+
   return (
     <>
       <div className="dash-heading admin-inline">

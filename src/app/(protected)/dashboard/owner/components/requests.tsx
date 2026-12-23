@@ -4,9 +4,11 @@ import { shortDate, paidRequest } from "@/lib/owner/time";
 import { useCommand } from "./api";
 import { useOwner } from "./owner-provider";
 import { Problem } from "./shared";
+
 export default function Requests() {
   const { recent, inspect, notify } = useOwner();
   const change = useCommand(notify);
+
   return (
     <div className="owner-requests">
       <Problem error={change.error} />

@@ -3,6 +3,7 @@ import { slotPrice, minutes, formatSlotRange } from "@/lib/date-time";
 import { money } from "@/lib/player";
 import { weekdays } from "@/lib/owner/options";
 import type { VenueInput } from "@/types/owner";
+
 export default function OperatingHours({
   turf: t,
   limit = false,
@@ -15,6 +16,7 @@ export default function OperatingHours({
   const [close, setClose] = useState(t.close);
   const span = minutes(close) - minutes(open);
   const fits = Number.isInteger(duration) && duration > 0 && duration <= span;
+
   return (
     <>
       <div className="operating-hours span-full">

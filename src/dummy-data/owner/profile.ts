@@ -1,4 +1,5 @@
 import type { PlayerProfile } from "@/types/player";
+
 export const owner: PlayerProfile = {
   name: "Tanvir Ahmed",
   email: "tanvir.ahmed@playslot.example",

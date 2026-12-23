@@ -10,14 +10,18 @@ export default function Pagination({
   label = "Pagination",
 }: PaginationProps) {
   if (totalPages <= 1) return null;
+
   const current = Math.min(totalPages, Math.max(1, page));
   const start = Math.max(2, Math.min(current - 1, totalPages - 3));
   const end = Math.min(totalPages - 1, start + 2);
   const pages = [1];
+
   for (let i = start; i <= end; i++) pages.push(i);
+
   pages.push(totalPages);
   const control =
     "inline-flex size-9 sm:size-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-semibold cursor-pointer enabled:hover:border-olive disabled:opacity-40 disabled:cursor-not-allowed aria-[current=page]:border-lime-brand aria-[current=page]:bg-lime-brand";
+
   return (
     <nav
       aria-label={label}

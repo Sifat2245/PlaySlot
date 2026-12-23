@@ -28,6 +28,7 @@ export const blankVenue: VenueInput = {
   photos: [],
   amenities: [],
 };
+
 const players = [
   "Arif Ahmed",
   "Hasan Ali",
@@ -38,6 +39,7 @@ const players = [
   "Shakib Hossain",
   "Nabil Ahmed",
 ];
+
 function seedVenues(): Venue[] {
   return turfs.map((t, i) => ({
     ...blankVenue,
@@ -60,16 +62,20 @@ function seedVenues(): Venue[] {
     active: i !== 6,
   }));
 }
-export function demoOwner(today: string): OwnerStore {
+
+export function demoOwner(today: string, role: OwnerStore["role"]): OwnerStore {
   const venues = seedVenues();
   const others = venues.splice(7);
+
   const store: OwnerStore = {
+    role,
     scheduleDay: today,
     platform: platform(today, others, players),
     turfs: venues,
     bookings: [],
     slots: {},
   };
+
   for (const t of venues) {
     store.slots[t.id] = {};
     generate(store, t, today);
@@ -78,6 +84,7 @@ export function demoOwner(today: string): OwnerStore {
       reason: "Surface maintenance",
     };
   }
+
   function add(
     i: number,
     offset: number,
@@ -88,7 +95,9 @@ export function demoOwner(today: string): OwnerStore {
     const t = venues[i],
       n = store.bookings.length,
       name = players[n % players.length];
+
     const created = shift(today, Math.min(0, offset - 1));
+
     const row: RequestRow = {
       id: "BK-" + (2048 - n),
       turfId: t.id,
@@ -116,10 +125,13 @@ export function demoOwner(today: string): OwnerStore {
         photo: "/team/team-img-" + ((n % 4) + 1) + ".png",
       },
     };
+
     if (status === "Rejected") row.reason = "Venue unavailable";
+
     store.bookings.push(row);
     store.slots[t.id][bookingKey(row)] ??= { duration: row.duration };
   }
+
   add(0, 1, 10, "Pending");
   add(1, 2, 17, "Pending");
   add(0, 1, 11, "Pending", true);
@@ -133,6 +145,7 @@ export function demoOwner(today: string): OwnerStore {
   add(2, 0, 16, "Approved");
   add(0, 0, 18, "Pending");
   add(0, 0, 20, "Approved");
+
   for (let d = 1; d <= 85; d++)
     for (let j = 0; j < 1 + ((d * 7) % 5); j++)
       add(
@@ -141,5 +154,6 @@ export function demoOwner(today: string): OwnerStore {
         8 + j * 2,
         d % 13 === 0 ? "Rejected" : d % 8 === 0 ? "Cancelled" : "Completed",
       );
+
   return store;
 }

@@ -1,4 +1,5 @@
 import { parseVenue } from "./venue-input";
+
 export function readHours(data: FormData) {
   return {
     open: String(data.get("open")),
@@ -7,8 +8,10 @@ export function readHours(data: FormData) {
     days: data.getAll("days").map(Number),
   };
 }
+
 export function readVenue(form: HTMLFormElement, photos: string[]) {
   const data = new FormData(form);
+
   return parseVenue({
     ...Object.fromEntries(data),
     ...readHours(data),

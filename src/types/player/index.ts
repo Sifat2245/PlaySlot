@@ -1,5 +1,6 @@
 export type BookingStatus =
   "Pending" | "Approved" | "Completed" | "Cancelled" | "Rejected";
+
 export type PaymentStatus =
   "Unpaid" | "Processing" | "Failed" | "Paid" | "Refund pending" | "Refunded";
 
@@ -44,6 +45,7 @@ export type ListFilters = {
   sort: "latest" | "oldest";
   page: number;
 };
+
 export type PlayerResponse = {
   items: PlayerBooking[];
   summary: PlayerSummary;
@@ -55,6 +57,7 @@ export type PlayerResponse = {
 
 export type PlayerView = "overview" | "bookings" | "payments";
 export type BookingAction = "cancel" | "pay";
+
 export type PlayerProfile = {
   name: string;
   email: string;
@@ -69,6 +72,7 @@ export type PlayerProfile = {
   businessPhone?: string;
   businessAddress?: string;
 };
+
 export type PasswordValues = {
   current: string;
   password: string;

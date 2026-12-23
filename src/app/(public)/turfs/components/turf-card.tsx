@@ -5,9 +5,11 @@ import { money } from "@/lib/player";
 import type { Turf } from "@/types/turfs";
 
 type Props = { turf: Turf; selected?: boolean; onSelect?: () => void };
+
 export default function TurfCard({ turf, selected, onSelect }: Props) {
   const available = turf.slots.some((s) => s.available);
   const href = "/turfs/" + turf.slug;
+
   return (
     <VenueCard
       name={turf.name}
