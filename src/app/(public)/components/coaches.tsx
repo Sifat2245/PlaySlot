@@ -1,11 +1,6 @@
 import Image from "next/image";
+import type { Coach } from "@/types/home";
 
-export type Coach = {
-  id: string;
-  name: string;
-  specialty: string;
-  image: string;
-};
 export default function Coaches({ coaches }: { coaches: Coach[] }) {
   return (
     <section id="coaches" className="wrap block-space">

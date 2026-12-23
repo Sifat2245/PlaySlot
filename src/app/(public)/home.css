@@ -1,3 +1,14 @@
+html:has(#home) {
+  --header-height: 86px;
+  scroll-padding-top: var(--header-height);
+}
+
+@media (max-width: 991px) {
+  html:has(#home) {
+    --header-height: 72px;
+  }
+}
+
 .playslot {
   --lime: var(--color-lime-brand);
   --navy: var(--color-navy);
@@ -21,7 +32,7 @@
     justify-content: space-between;
     background: var(--navy);
     color: white;
-    height: 86px;
+    height: var(--header-height);
     padding: 0 2%;
   }
   .brand {
@@ -37,7 +48,7 @@
     padding-block: 12px;
     transition: color 0.2s;
   }
-  nav a:first-child,
+  nav a[aria-current],
   nav a:hover {
     color: var(--lime);
   }
@@ -460,7 +471,6 @@
   }
   @media (max-width: 991px) {
     header {
-      height: 72px;
       padding-inline: 5%;
       gap: 16px;
     }
@@ -477,6 +487,8 @@
       display: none;
     }
     nav.expanded {
+      max-height: calc(100dvh - var(--header-height));
+      overflow-y: auto;
       display: grid;
       position: absolute;
       top: 100%;

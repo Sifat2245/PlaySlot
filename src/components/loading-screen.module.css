@@ -1,0 +1,45 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: white;
+}
+
+.shuttle {
+  animation: rotate 2s linear infinite;
+}
+
+/* Let the first paint clear even if hydration takes longer than expected. */
+.initial {
+  pointer-events: none;
+  animation: dismiss 400ms ease 600ms forwards;
+}
+
+.initial .shuttle {
+  animation-iteration-count: 0.5;
+  animation-fill-mode: forwards;
+}
+
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dismiss {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shuttle {
+    animation: none;
+  }
+  .initial {
+    display: none;
+  }
+}

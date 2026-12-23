@@ -1,11 +1,6 @@
 import Image from "next/image";
+import type { Article } from "@/types/home";
 
-export type Article = {
-  id: string;
-  title: string;
-  excerpt: string;
-  image: string;
-};
 export default function Articles({ articles }: { articles: Article[] }) {
   return (
     <section className="wrap block-space" id="blog">

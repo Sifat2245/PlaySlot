@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Action from "./action";
+import type { HeroStat } from "@/types/home";
 
-export type HeroStat = { label: string; value: string };
 export default function Hero({ stats }: { stats: HeroStat[] }) {
   return (
     <section className="stadium">
@@ -35,7 +35,7 @@ export default function Hero({ stats }: { stats: HeroStat[] }) {
             ))}
           </dl>
           <div className="actions">
-            <Action href="#turfs">Book a Turf</Action>
+            <Action href="/turfs">Book a Turf</Action>
             <Action light href="#tournaments">
               View Tournaments
             </Action>

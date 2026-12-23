@@ -1,27 +1,41 @@
 "use client";
 import { Menu, X } from "lucide-react";
+import { useSelectedLayoutSegment } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
 import Action from "./action";
 import Brand from "./brand";
 export default function Header() {
+  const segment = useSelectedLayoutSegment();
   const [open, setOpen] = useState(false);
   return (
-    <header id="home">
+    <header>
       <Brand />
       <nav
         className={open ? "expanded" : ""}
         id="navigation"
         onClick={() => setOpen(false)}
       >
-        {["Home", "Turfs", "Tournaments", "About", "Coaches", "Blog"].map(
-          (label) => (
-            <a key={label} href={"#" + label.toLowerCase()}>
-              {label}
-            </a>
-          ),
-        )}
+        {[
+          ["Home", "/"],
+          ["Turfs", "/turfs"],
+          ["Tournaments", "/#tournaments"],
+          ["About", "/#about"],
+          ["Coaches", "/#coaches"],
+          ["Blog", "/#blog"],
+        ].map(([label, href]) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={
+              href === (segment ? "/" + segment : "/") ? "page" : undefined
+            }
+          >
+            {label}
+          </Link>
+        ))}
       </nav>
-      <Action href="#turfs">Get Started</Action>
+      <Action href="/turfs">Get Started</Action>
       <button
         className="toggle"
         onClick={() => setOpen(!open)}

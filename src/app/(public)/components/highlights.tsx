@@ -1,15 +1,8 @@
-export default function Highlights() {
+export default function Highlights({ items }: { items: string[] }) {
   return (
     <div className="strip">
-      {[
-        "Book turfs online",
-        "Certified coaches",
-        "City tournaments",
-        "Match scores",
-        "5 aside • 7 aside • 11 aside",
-        "Training sessions",
-      ].map((t) => (
-        <span key={t}>{t}</span>
+      {items.map((item) => (
+        <span key={item}>{item}</span>
       ))}
     </div>
   );

@@ -1,7 +1,6 @@
 import Image from "next/image";
+import type { MatchResult } from "@/types/home";
 
-type Team = { name: string; goals: number; logo: string };
-export type MatchResult = { id: string; home: Team; away: Team };
 export default function MatchResults({ matches }: { matches: MatchResult[] }) {
   return (
     <section id="results" className="scores dark-band">

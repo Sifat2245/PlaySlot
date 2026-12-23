@@ -8,19 +8,19 @@ const menus = [
   {
     title: "Quick links",
     links: [
-      ["Home", "#home"],
-      ["About PlaySlot", "#about"],
-      ["Services", "#services"],
-      ["Articles", "#blog"],
+      ["Home", "/"],
+      ["About PlaySlot", "/#about"],
+      ["Services", "/#services"],
+      ["Articles", "/#blog"],
     ],
   },
   {
     title: "Explore",
     links: [
-      ["Turfs", "#turfs"],
-      ["Coaches", "#coaches"],
-      ["Tournaments", "#tournaments"],
-      ["Match results", "#results"],
+      ["Turfs", "/turfs"],
+      ["Coaches", "/#coaches"],
+      ["Tournaments", "/#tournaments"],
+      ["Match results", "/#results"],
     ],
   },
 ];
@@ -37,7 +37,7 @@ export default function Footer({ turfs }: { turfs: { area: string }[] }) {
             Find a football turf in Dhaka, check available slots and pick a time
             that works for your team.
           </p>
-          <Action href="#turfs">Book a turf</Action>
+          <Action href="/turfs">Book a turf</Action>
         </div>
         {menus.map(({ title, links }) => (
           <div key={title}>

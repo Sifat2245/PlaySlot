@@ -1,0 +1,32 @@
+export const tournaments = [
+  {
+    id: "winter",
+    name: "Winter Championship",
+    area: "Mirpur",
+    players: 5,
+    teams: 8,
+    format: "Knockout",
+    minutes: 20,
+    image: "/events/event-07.jpg",
+  },
+  {
+    id: "kickoff",
+    name: "Kickoff Cup",
+    area: "Banani",
+    players: 7,
+    teams: 16,
+    format: "Group stage and playoffs",
+    minutes: 30,
+    image: "/events/event-08.jpg",
+  },
+  {
+    id: "nightfall",
+    name: "Nightfall Classic",
+    area: "Uttara",
+    players: 11,
+    teams: 12,
+    format: "Round robin",
+    minutes: 45,
+    image: "/events/event-09.jpg",
+  },
+];

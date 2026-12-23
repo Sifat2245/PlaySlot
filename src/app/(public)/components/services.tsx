@@ -1,11 +1,6 @@
 import Image from "next/image";
+import type { Service } from "@/types/home";
 
-export type Service = {
-  id: string;
-  title: string;
-  description: string;
-  icon: string;
-};
 export default function Services({ services }: { services: Service[] }) {
   return (
     <section id="services" className="dark-band offers">

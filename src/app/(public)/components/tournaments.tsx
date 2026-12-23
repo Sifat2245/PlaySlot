@@ -1,15 +1,6 @@
 import Image from "next/image";
+import type { Tournament } from "@/types/home";
 
-export type Tournament = {
-  id: string;
-  name: string;
-  area: string;
-  players: number;
-  teams: number;
-  format: string;
-  minutes: number;
-  image: string;
-};
 export default function Tournaments({
   tournaments,
 }: {

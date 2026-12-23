@@ -9,7 +9,7 @@ export default function FeatureBanner() {
           <br />
           One pitch.
         </h2>
-        <Action light href="#turfs">
+        <Action light href="/turfs">
           Find a turf
         </Action>
       </div>
