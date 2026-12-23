@@ -9,7 +9,7 @@ const menus = [
     title: "Quick links",
     links: [
       ["Home", "/"],
-      ["About PlaySlot", "/#about"],
+      ["About PlaySlot", "/about"],
       ["Services", "/#services"],
       ["Articles", "/#blog"],
     ],

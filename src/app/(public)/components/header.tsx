@@ -20,7 +20,7 @@ export default function Header() {
           ["Home", "/"],
           ["Turfs", "/turfs"],
           ["Tournaments", "/#tournaments"],
-          ["About", "/#about"],
+          ["About", "/about"],
           ["Coaches", "/#coaches"],
           ["Blog", "/#blog"],
         ].map(([label, href]) => (
