@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useForm, type FieldValues } from "react-hook-form";
 
-export function usePreviewForm<T extends FieldValues>() {
+export function usePreviewForm<T extends FieldValues>(onValid?: () => void) {
   const [preview, setPreview] = useState(false);
   const {
     register,
@@ -13,7 +13,8 @@ export function usePreviewForm<T extends FieldValues>() {
   } = useForm<T>();
   const submit = handleSubmit(() => {
     reset();
-    setPreview(true);
+    if (onValid) onValid();
+    else setPreview(true);
   });
   return {
     register,

@@ -1,5 +1,4 @@
-import { notFound } from "next/navigation";
-
-export default function Page() {
-  notFound();
+import Overview from "./components/overview";
+export default function PlayerPage() {
+  return <Overview />;
 }
