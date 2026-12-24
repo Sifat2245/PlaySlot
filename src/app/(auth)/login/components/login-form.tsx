@@ -45,7 +45,14 @@ export default function LoginForm({ notice }: { notice: string }) {
       <Submit disabled={!isReady || login.isPending}>
         {login.isPending ? "Logging in…" : "Log in"}
       </Submit>
-      {login.isError && <p role="alert">{authError(login.error)}</p>}
+      {login.isError && (
+        <p
+          role="alert"
+          className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          {authError(login.error)}
+        </p>
+      )}
     </form>
   );
 }

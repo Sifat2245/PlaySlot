@@ -15,6 +15,17 @@ export type Platform = {
   playerBookings: PlayerBooking[];
 };
 
+export type AccessEntry = {
+  id: string;
+  adminName: string;
+  action: "ROLE_CHANGED" | "BLOCKED" | "UNBLOCKED";
+  previousRole: Role;
+  newRole: Role;
+  reason: string | null;
+  notes: string | null;
+  createdAt: string;
+};
+
 export type Account = Pick<
   Member,
   "id" | "role" | "name" | "email" | "memberSince" | "provider" | "block"
@@ -22,6 +33,7 @@ export type Account = Pick<
   phone: string | null;
   address: string | null;
   stats: Record<string, number>;
+  accessHistory: AccessEntry[];
 };
 
 export type Court = Pick<

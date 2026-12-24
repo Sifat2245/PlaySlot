@@ -1,3 +1,4 @@
+import AccessHistory from "./access-history";
 import { useState } from "react";
 import { displayDate } from "@/lib/player";
 import type { Account, UserUpdate } from "@/types/admin";
@@ -106,7 +107,14 @@ export default function UserDetails({
               </label>
             </>
           ) : (
-            <p>Restore access to this account?</p>
+            <p>Restore access? The user will need to sign in again.</p>
+          )}
+          {action !== "unblock" && (
+            <p className="dash-help">
+              {action === "block"
+                ? "This signs the user out on every device and prevents login until you unblock them."
+                : "This signs the user out on every device. Their new role applies at the next login."}
+            </p>
           )}
           {change.error && <p role="alert">{authError(change.error)}</p>}
           <div className="dash-actions">
@@ -147,6 +155,7 @@ export default function UserDetails({
               <Facts items={u.stats} />
             </>
           )}
+          <AccessHistory entries={u.accessHistory} />
           {!self && (
             <div className="dash-actions">
               <button className="dash-button" onClick={() => set("role")}>
