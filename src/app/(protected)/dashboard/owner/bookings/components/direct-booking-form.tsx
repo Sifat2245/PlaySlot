@@ -1,8 +1,9 @@
 import { useState, useSyncExternalStore } from "react";
-import type { CalendarCell, Venue } from "@/types/owner";
+import type { Venue } from "@/types/owner";
 import { getDhakaDateTime, slotPrice, subscribeToClock } from "@/lib/date-time";
 import { shift } from "@/lib/owner/time";
-import { useCommand, useReport } from "../../components/api";
+import { useSlots } from "@/hooks/api/owner/slots";
+import { useBookForPlayer } from "@/hooks/api/owner/bookings";
 import { useOwner } from "../../components/owner-provider";
 import { Problem } from "../../components/shared";
 import PlayerFields from "./player-fields";
@@ -40,7 +41,7 @@ export default function DirectBookingForm({
     "T",
   );
 
-  const report = useReport<Record<string, CalendarCell>>("slots", { id, date });
+  const report = useSlots(id, date);
 
   const slots = Object.values(report.data ?? {})
     .filter(
@@ -50,7 +51,7 @@ export default function DirectBookingForm({
 
   const slot = slots.find((s) => s.key === key);
 
-  const change = useCommand((message) => {
+  const change = useBookForPlayer((message) => {
     notify(message);
     close();
     onBooked(id, date);

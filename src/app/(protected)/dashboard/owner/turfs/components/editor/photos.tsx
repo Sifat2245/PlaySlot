@@ -53,7 +53,13 @@ export default function Photos({ photos, setPhotos, busy, setBusy }: Props) {
       {photos.length > 0 && (
         <>
           <div className="owner-cover">
-            <Image fill sizes="480px" src={photos[0]} alt="Turf cover" />
+            <Image
+              unoptimized
+              fill
+              sizes="480px"
+              src={photos[0]}
+              alt="Turf cover"
+            />
             <span>
               <Star size={14} />
               Cover
@@ -71,7 +77,7 @@ export default function Photos({ photos, setPhotos, busy, setBusy }: Props) {
                     setPhotos([src, ...photos.filter((p) => p !== src)])
                   }
                 >
-                  <Image fill sizes="128px" src={src} alt="" />
+                  <Image unoptimized fill sizes="128px" src={src} alt="" />
                 </button>
                 <button
                   type="button"

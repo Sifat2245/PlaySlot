@@ -1,15 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import { dashboardStore } from "@/lib/owner/session";
+import { getSessionUser } from "@/lib/session";
+import { demoBookings } from "@/dummy-data/player/bookings";
 
 import { getDhakaDateTime } from "@/lib/date-time";
 import { canCancel, canPay, hasReceipt, startTime } from "@/lib/player";
 import type { PlayerResponse } from "@/types/player";
-import { receipt } from "./receipt";
+import { receipt } from "@/lib/receipt";
+
+const demos = new Map<string, ReturnType<typeof demoBookings>>();
 
 async function playerStore() {
-  const store = await dashboardStore();
+  const user = await getSessionUser();
+  if (user?.role !== "PLAYER") return;
 
-  return store?.role === "player" ? store.platform.playerBookings : undefined;
+  if (!demos.has(user.id)) {
+    const oldest = demos.keys().next().value;
+    if (demos.size >= 32 && oldest) demos.delete(oldest);
+    demos.set(user.id, demoBookings(getDhakaDateTime().slice(0, 10)));
+  }
+  return demos.get(user.id);
 }
 
 export async function GET(request: NextRequest) {
@@ -27,7 +36,7 @@ export async function GET(request: NextRequest) {
     );
 
     return b
-      ? receipt(b)
+      ? receipt(b, true)
       : new Response("Receipt unavailable", { status: 404 });
   }
 

@@ -1,17 +1,13 @@
-import { publicVenue } from "@/lib/owner/public";
+import { publicVenue } from "@/lib/public-turfs";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { turfs } from "@/dummy-data/turfs";
+
 import VenueOverview from "./components/venue-overview";
 import SlotDialog from "./components/slot-dialog";
 import VenueGallery from "./components/venue-gallery";
 import OwnerContact from "./components/owner-contact";
 import styles from "./details.module.css";
-
-export function generateStaticParams() {
-  return turfs.map(({ slug }) => ({ slug }));
-}
 
 async function getTurf(params: PageProps<"/turfs/[slug]">["params"]) {
   const { slug } = await params;

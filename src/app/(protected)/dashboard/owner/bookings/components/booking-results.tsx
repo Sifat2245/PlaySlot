@@ -1,6 +1,6 @@
 import Pagination from "@/components/pagination";
-import type { Results, BookingFilters } from "@/types/owner";
-import { useReport } from "../../components/api";
+import type { BookingFilters } from "@/types/owner";
+import { useOwnerBookings } from "@/hooks/api/owner/bookings";
 import { LoadState } from "../../../components/common";
 import BookingTable from "./booking-table";
 
@@ -11,7 +11,7 @@ export default function BookingResults({
   filters: Partial<BookingFilters>;
   onPage: (page: number) => void;
 }) {
-  const { data, isError, refetch } = useReport<Results>("bookings", filters);
+  const { data, isError, refetch } = useOwnerBookings(filters);
 
   if (!data) return <LoadState failed={isError} retry={refetch} />;
   if (!data.total) return <div className="dash-empty">No bookings found.</div>;

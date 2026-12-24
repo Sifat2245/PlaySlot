@@ -164,7 +164,9 @@ export default function DashboardShell({
               <Image src="/icons/football.svg" width={32} height={32} alt="" />
               PlaySlot
             </Link>
-            <span className="demo-label">Demo activity</span>
+            {role === "Player" && (
+              <span className="demo-label">Demo activity</span>
+            )}
             <Link
               href="/dashboard/profile"
               className="dash-user"

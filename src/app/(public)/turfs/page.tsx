@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { publicDirectory } from "@/lib/owner/public";
+import { publicDirectory } from "@/lib/public-turfs";
 import LoadingScreen from "@/components/loading-screen";
 import TurfDirectory from "./components/turf-directory";
 import styles from "./turfs.module.css";

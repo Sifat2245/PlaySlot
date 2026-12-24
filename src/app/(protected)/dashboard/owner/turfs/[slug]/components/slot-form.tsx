@@ -2,7 +2,7 @@ import { useState } from "react";
 import { freeStarts, operating } from "@/lib/owner/time";
 import type { CalendarCell, Venue } from "@/types/owner";
 import { formatSlotRange, slotPrice } from "@/lib/date-time";
-import { useReport, useCommand } from "../../../components/api";
+import { useSlots, useUpdateSlots } from "@/hooks/api/owner/slots";
 import { useOwner } from "../../../components/owner-provider";
 import { Problem } from "../../../components/shared";
 
@@ -32,12 +32,9 @@ export default function SlotForm({
     initialDate >= today && initialDate <= last ? initialDate : today,
   );
 
-  const { data, isError } = useReport<Record<string, CalendarCell>>("slots", {
-    id: turf.id,
-    date,
-  });
+  const { data, isError } = useSlots(turf.id, date);
 
-  const change = useCommand((message) => {
+  const change = useUpdateSlots((message) => {
     notify(message);
     done(date);
   });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useOwnerPayments } from "@/hooks/api/owner";
+import { useOwnerPayments } from "@/hooks/api/owner/payments";
 import { useRegistryFilters } from "@/hooks/useRegistryFilters";
 import Registry from "../../admin/components/registry";
 

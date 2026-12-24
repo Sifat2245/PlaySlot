@@ -18,7 +18,19 @@ export async function preparePhoto(file: File) {
 
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
 
-    return canvas.toDataURL("image/jpeg", 0.82);
+    // Leave room for all eight images in one JSON request.
+    for (const quality of [0.84, 0.74, 0.62, 0.5]) {
+      const photo = canvas.toDataURL("image/jpeg", quality);
+      if (photo.length <= 480000) return photo;
+    }
+
+    const small = document.createElement("canvas");
+    small.width = Math.max(1, Math.round(canvas.width * 0.6));
+    small.height = Math.max(1, Math.round(canvas.height * 0.6));
+    const context = small.getContext("2d");
+    if (!context) throw Error("Image preview unavailable.");
+    context.drawImage(canvas, 0, 0, small.width, small.height);
+    return small.toDataURL("image/jpeg", 0.65);
   } finally {
     image.close();
   }

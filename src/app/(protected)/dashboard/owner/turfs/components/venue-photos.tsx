@@ -8,6 +8,7 @@ export default function VenuePhotos({ turf }: { turf: Venue }) {
   return (
     <div className="detail-photos">
       <Image
+        unoptimized
         width={700}
         height={240}
         src={turf.photos[current]}
@@ -22,7 +23,7 @@ export default function VenuePhotos({ turf }: { turf: Venue }) {
               aria-pressed={current === i}
               onClick={() => select(i)}
             >
-              <Image src={src} width={68} height={48} alt="" />
+              <Image unoptimized src={src} width={68} height={48} alt="" />
             </button>
           ))}
         </div>

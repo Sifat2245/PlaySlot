@@ -7,7 +7,6 @@ import {
   formatSlotRange,
   slotPrice,
   getDhakaDateTime,
-  nextDay,
   subscribeToClock,
 } from "@/lib/date-time";
 import type { TurfProps } from "@/types/turfs";
@@ -25,30 +24,18 @@ export default function SlotPicker({ turf }: TurfProps) {
   const [preview, setPreview] = useState(false);
 
   const [today, currentTime] = (clock ?? "").split(" ");
-  const tomorrow = today ? nextDay(today) : "";
-
-  const nextAvailable =
-    turf.schedule &&
-    Object.keys(turf.schedule).find(
-      (d) =>
-        d >= today &&
-        turf.schedule![d].some(
-          (s) => s.available && (d !== today || s.time > currentTime),
-        ),
-    );
-
-  const hasToday = turf.slots.some((s) => s.available && s.time > currentTime);
+  const schedule = turf.schedule ?? {};
+  const nextAvailable = Object.keys(schedule).find(
+    (day) =>
+      day >= today &&
+      schedule[day].some(
+        (slot) => slot.available && (day !== today || slot.time > currentTime),
+      ),
+  );
 
   const date =
-    chosenDate && chosenDate >= today
-      ? chosenDate
-      : turf.schedule
-        ? nextAvailable || today
-        : hasToday
-          ? today
-          : tomorrow;
-
-  const slots = turf.schedule ? (turf.schedule[date] ?? []) : turf.slots;
+    chosenDate && chosenDate >= today ? chosenDate : nextAvailable || today;
+  const slots = schedule[date] ?? [];
 
   const available = slots.filter(
     (s) => s.available && (date !== today || s.time > currentTime),
@@ -177,12 +164,8 @@ export default function SlotPicker({ turf }: TurfProps) {
             )}
             {available.length === 0 && (
               <p role="status" className="mt-4 text-sm text-slate-600">
-                {turf.schedule
-                  ? "No slots available. Choose another date."
-                  : turf.slots.some((s) => s.available)
-                    ? "No slots left today. Choose another date."
-                    : "This turf is fully booked. "}
-                {!turf.slots.some((s) => s.available) && (
+                No slots available. Choose another date.{" "}
+                {!nextAvailable && (
                   <Link className="underline" href="/turfs">
                     Explore other turfs
                   </Link>
@@ -232,8 +215,7 @@ export default function SlotPicker({ turf }: TurfProps) {
           </output>
         )}
         <p className="mt-3 text-center text-sm text-slate-500">
-          {!turf.schedule && "Demo slots repeat daily. "}All times are in Dhaka
-          time.
+          All times are in Dhaka time.
         </p>
       </form>
     </section>

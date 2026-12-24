@@ -1,11 +1,12 @@
 import { useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import type { Court, TurfUpdate } from "@/types/admin";
 import { money } from "@/lib/player";
 import Modal from "../../components/modal";
 import { Badge } from "../../components/common";
 import Facts from "../components/facts";
-import { useUpdateTurf } from "@/hooks/api/admin";
+import { useUpdateTurf } from "@/hooks/api/admin/turfs";
 import { authError } from "@/services/auth.service";
 
 export default function TurfDetails({
@@ -91,6 +92,12 @@ export default function TurfDetails({
         }}
       />
       <div className="dash-actions">
+        <Link
+          className="dash-button secondary"
+          href={"/dashboard/admin/bookings?turf=" + t.id}
+        >
+          View bookings
+        </Link>
         {actions.map((a) => (
           <button
             className={"dash-button " + (a === "suspend" ? "danger" : "")}

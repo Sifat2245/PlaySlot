@@ -1,6 +1,8 @@
+import { Suspense } from "react";
+import { publicDirectory } from "@/lib/public-turfs";
 import Header from "./components/header";
 import Footer from "./components/footer";
-import { turfs } from "@/dummy-data/turfs";
+
 import "./home.css";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -11,8 +13,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </div>
       {children}
       <div className="playslot">
-        <Footer turfs={turfs} />
+        <Suspense fallback={<Footer turfs={[]} />}>
+          <PublicFooter />
+        </Suspense>
       </div>
     </div>
   );
+}
+
+async function PublicFooter() {
+  const turfs = await publicDirectory().catch(() => []);
+  return <Footer turfs={turfs} />;
 }

@@ -1,0 +1,25 @@
+import type { VenueInput } from "@/types/owner";
+
+export const blankVenue: VenueInput = {
+  name: "",
+  sport: "Football",
+  kind: "Outdoor",
+  surface: "Artificial turf",
+  players: 10,
+  description: "",
+  lengthM: 38,
+  widthM: 22,
+  city: "Dhaka",
+  area: "",
+  address: "",
+  map: "",
+  phone: "",
+  price: 1500,
+  open: "06:00",
+  close: "23:00",
+  days: [0, 1, 2, 3, 4, 5, 6],
+  horizon: 30,
+  duration: 60,
+  photos: [],
+  amenities: [],
+};

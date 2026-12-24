@@ -85,10 +85,8 @@ export default function Registry({
             className="dash-button secondary"
             download
             href={
-              "/api/" +
-              scope +
-              "?" +
-              new URLSearchParams({ ...filters, view, export: "csv" })
+              "/api/payments?" +
+              new URLSearchParams({ ...filters, scope, export: "csv" })
             }
           >
             <Download size={16} />

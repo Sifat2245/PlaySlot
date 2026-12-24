@@ -1,6 +1,6 @@
 "use client";
 
-import { useAllTurfs } from "@/hooks/api/admin";
+import { useAllTurfs } from "@/hooks/api/admin/turfs";
 import { useRegistryFilters } from "@/hooks/useRegistryFilters";
 import Registry from "../components/registry";
 

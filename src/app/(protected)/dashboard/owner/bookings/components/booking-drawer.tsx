@@ -6,7 +6,7 @@ import { money, displayDate, slotTime } from "@/lib/player";
 import BookingActions from "./booking-actions";
 import { Badge } from "../../../components/common";
 import Modal from "../../../components/modal";
-import { useCommand } from "../../components/api";
+import { useUpdateBooking } from "@/hooks/api/owner/bookings";
 import { Problem } from "../../components/shared";
 import RejectForm from "./reject-form";
 
@@ -38,7 +38,7 @@ export default function BookingDrawer({
 }: Props) {
   const [rejecting, set] = useState(reject);
 
-  const action = useCommand((message) => {
+  const action = useUpdateBooking((message) => {
     close();
     notify(message);
   });

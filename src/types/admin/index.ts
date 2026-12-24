@@ -1,4 +1,4 @@
-import type { PlayerProfile, PlayerBooking } from "@/types/player";
+import type { PlayerProfile } from "@/types/player";
 import type { RequestRow, Venue } from "@/types/owner";
 
 export type Role = "Admin" | "Player" | "Turf Owner";
@@ -7,12 +7,6 @@ export type Member = PlayerProfile & {
   id: string;
   role: Role;
   block?: { reason: string; notes: string };
-};
-
-export type Platform = {
-  users: Member[];
-  others: Venue[];
-  playerBookings: PlayerBooking[];
 };
 
 export type AccessEntry = {
@@ -58,7 +52,7 @@ export type Court = Pick<
 };
 
 export type Activity = RequestRow & {
-  owner: Member;
+  owner: Pick<Account, "id" | "name" | "email" | "phone">;
   updated: string;
   intent?: string;
   refund?: string;

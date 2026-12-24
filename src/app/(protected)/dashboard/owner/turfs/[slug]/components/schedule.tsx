@@ -4,9 +4,9 @@ import TurfBookings from "../../components/turf-bookings";
 import { Ban, CalendarOff } from "lucide-react";
 import { subscribeToClock, getDhakaDateTime } from "@/lib/date-time";
 import { freeStarts, operating, shift, shortDate } from "@/lib/owner/time";
-import type { Venue, CalendarCell } from "@/types/owner";
+import type { Venue } from "@/types/owner";
 import { LoadState } from "../../../../components/common";
-import { useReport } from "../../../components/api";
+import { useSlots } from "@/hooks/api/owner/slots";
 import SlotGrid from "./slot-grid";
 import BlockForm from "./block-form";
 import SlotDialog from "./slot-dialog";
@@ -38,10 +38,7 @@ export default function Schedule({
 
   const now = clock?.replace(" ", "T") || "";
 
-  const { data, isError, refetch } = useReport<Record<string, CalendarCell>>(
-    "slots",
-    { id: turf.id, date },
-  );
+  const { data, isError, refetch } = useSlots(turf.id, date);
 
   const [selected, set] = useState<string[]>([]);
   const [blocking, block] = useState<"day" | "selected">();

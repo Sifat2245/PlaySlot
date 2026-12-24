@@ -41,7 +41,14 @@ export default function VenueCard({
   onDetails,
 }: Props) {
   const cover = (
-    <Image src={photo} alt="" width={60} height={60} className={styles.cover} />
+    <Image
+      unoptimized={photo.startsWith("/backend/")}
+      src={photo}
+      alt=""
+      width={60}
+      height={60}
+      className={styles.cover}
+    />
   );
 
   return (

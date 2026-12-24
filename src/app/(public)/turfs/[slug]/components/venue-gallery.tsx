@@ -18,6 +18,7 @@ export default function VenueGallery({ turf }: TurfProps) {
     <section className={styles.gallery} aria-label="Court photos">
       <div className={styles.venue}>
         <Image
+          unoptimized
           src={photos[index]}
           alt={`${turf.name}, photo ${index + 1} of ${photos.length}`}
           fill
@@ -65,6 +66,7 @@ export default function VenueGallery({ turf }: TurfProps) {
             onClick={() => select(i)}
           >
             <Image
+              unoptimized
               src={src}
               alt=""
               fill

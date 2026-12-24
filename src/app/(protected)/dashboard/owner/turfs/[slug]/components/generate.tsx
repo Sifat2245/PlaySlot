@@ -2,7 +2,7 @@ import { readHours } from "@/lib/owner/forms";
 import type { Venue } from "@/types/owner";
 import Modal from "../../../../components/modal";
 import { useOwner } from "../../../components/owner-provider";
-import { useCommand } from "../../../components/api";
+import { useUpdateSlots } from "@/hooks/api/owner/slots";
 import { Problem } from "../../../components/shared";
 import OperatingHours from "../../../components/operating-hours";
 
@@ -13,7 +13,7 @@ type Props = {
 
 export default function Generate({ turf, close }: Props) {
   const { notify } = useOwner();
-  const action = useCommand(notify);
+  const action = useUpdateSlots(notify);
 
   return (
     <Modal title="Generate slots" close={close}>

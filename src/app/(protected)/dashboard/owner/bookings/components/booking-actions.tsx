@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { RequestRow } from "@/types/owner";
-import type { useCommand } from "../../components/api";
+import type { useUpdateBooking } from "@/hooks/api/owner/bookings";
 import { money } from "@/lib/player";
 import { paidRequest } from "@/lib/owner/time";
 
@@ -10,7 +10,7 @@ export default function BookingActions({
   reject,
 }: {
   booking: RequestRow;
-  action: ReturnType<typeof useCommand>;
+  action: ReturnType<typeof useUpdateBooking>;
   reject: () => void;
 }) {
   const [confirmPayment, setConfirmPayment] = useState(false);

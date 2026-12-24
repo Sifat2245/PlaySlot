@@ -6,9 +6,9 @@ import { venueStatus } from "@/lib/owner/status";
 import { money } from "@/lib/player";
 import { weekdays } from "@/lib/owner/options";
 import Modal from "../../../components/modal";
-import { useCommand } from "../../components/api";
+import { useRequestDeactivation } from "@/hooks/api/owner/turfs";
+import { authError } from "@/services/auth.service";
 import { useOwner } from "../../components/owner-provider";
-import { Problem } from "../../components/shared";
 import VenuePhotos from "./venue-photos";
 
 export default function TurfDetails({
@@ -21,10 +21,18 @@ export default function TurfDetails({
   const { notify } = useOwner();
   const [confirm, setConfirm] = useState(false);
 
-  const request = useCommand((m) => {
-    notify(m);
-    close();
-  });
+  const request = useRequestDeactivation();
+
+  function submitRequest() {
+    request.mutate(t.id, {
+      onSuccess: () => {
+        notify(
+          "Deactivation requested. The turf stays active until admin approval.",
+        );
+        close();
+      },
+    });
+  }
 
   const area = t.area + ", " + t.city;
 
@@ -81,7 +89,7 @@ export default function TurfDetails({
             Request deactivation? Players can still book until an admin
             approves. Existing bookings will be kept.
           </p>
-          <Problem error={request.error} />
+          {request.error && <p role="alert">{authError(request.error)}</p>}
           <div className="dash-actions">
             <button
               className="dash-button secondary"
@@ -92,9 +100,7 @@ export default function TurfDetails({
             <button
               className="dash-button danger"
               disabled={request.isPending}
-              onClick={() =>
-                request.mutate({ action: "request-deactivation", id: t.id })
-              }
+              onClick={submitRequest}
             >
               Send request
             </button>

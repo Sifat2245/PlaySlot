@@ -1,6 +1,6 @@
 "use client";
 
-import { useAdminBookings } from "@/hooks/api/admin";
+import { useAdminBookings } from "@/hooks/api/admin/bookings";
 import { useRegistryFilters } from "@/hooks/useRegistryFilters";
 import Registry from "../components/registry";
 

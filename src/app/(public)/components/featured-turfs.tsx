@@ -1,10 +1,12 @@
 import { Suspense } from "react";
-import { publicDirectory } from "@/lib/owner/public";
+import { publicDirectory } from "@/lib/public-turfs";
 import TurfCard from "../turfs/components/turf-card";
 import Action from "./action";
 
 async function TurfList() {
-  const turfs = await publicDirectory();
+  const turfs = await publicDirectory().catch(() => null);
+  if (!turfs)
+    return <p>Couldn’t load featured turfs. Please try again later.</p>;
 
   if (!turfs.length) return <p>No turfs are listed yet.</p>;
 

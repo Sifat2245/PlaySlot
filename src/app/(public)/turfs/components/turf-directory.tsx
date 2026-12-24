@@ -182,7 +182,7 @@ export default function TurfDirectory({ turfs }: TurfListProps) {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
             <p role="status">
               {matches.length
-                ? `Showing ${offset + 1}–${Math.min(offset + limit, matches.length)} of ${matches.length} demo turfs`
+                ? `Showing ${offset + 1}–${Math.min(offset + limit, matches.length)} of ${matches.length} turfs`
                 : "No turfs found"}
             </p>
             <label>

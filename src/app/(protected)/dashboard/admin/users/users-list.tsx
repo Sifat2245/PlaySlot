@@ -1,6 +1,6 @@
 "use client";
 
-import { useAllUsers } from "@/hooks/api/admin";
+import { useAllUsers } from "@/hooks/api/admin/users";
 import { useRegistryFilters } from "@/hooks/useRegistryFilters";
 import Registry from "../components/registry";
 

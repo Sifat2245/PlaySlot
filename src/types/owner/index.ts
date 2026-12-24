@@ -1,4 +1,3 @@
-import type { Platform } from "@/types/admin";
 import type { cities, facilities, sports, surfaces } from "@/lib/owner/options";
 import type { BookingStatus, PaymentStatus } from "@/types/player";
 
@@ -29,7 +28,7 @@ export type VenueInput = OperatingHours & {
   amenities: (typeof facilities)[number][];
 };
 
-export type Command =
+export type BookingCommand =
   | {
       action: "book";
       id: string;
@@ -42,12 +41,13 @@ export type Command =
       price: number;
     }
   | { action: "record-payment"; id: string; cash?: boolean }
-  | { action: "save"; id?: string; values: VenueInput }
   | {
-      action: "request-deactivation" | "delete" | "approve" | "complete";
+      action: "approve" | "complete";
       id: string;
     }
-  | { action: "reject"; id: string; reason: string }
+  | { action: "reject"; id: string; reason: string };
+
+export type SlotCommand =
   | ({ action: "generate"; id: string } & OperatingHours)
   | { action: "create" | "edit"; id: string; key: string; price: number }
   | { action: "remove" | "unblock"; id: string; key: string }
@@ -95,16 +95,19 @@ export type RequestRow = {
 export type Slot = { duration: number; reason?: string; price?: number };
 export type CalendarCell = Slot & { key: string; booking?: RequestRow };
 
-export type OwnerStore = {
-  platform: Platform;
-  scheduleDay: string;
-  role: "admin" | "owner" | "player";
-  turfs: Venue[];
-  bookings: RequestRow[];
-  slots: Record<string, Record<string, Slot>>;
+export type Totals = Record<BookingStatus, number>;
+
+export type TurfSummary = {
+  total: number;
+  active: number;
+  pending: number;
+  suspended: number;
+  inactive: number;
 };
 
-export type Totals = Record<BookingStatus, number>;
+export type OwnerActivity = Omit<Overview, "turfs"> & {
+  stats: Record<string, Pick<Listing, "slotCount" | "protected" | "revenue">>;
+};
 
 export type Overview = {
   today: string;

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { reasons } from "@/lib/owner/options";
 import type { RequestRow } from "@/types/owner";
-import type { useCommand } from "../../components/api";
+import type { useUpdateBooking } from "@/hooks/api/owner/bookings";
 import { Problem } from "../../components/shared";
 
 export default function RejectForm({
@@ -11,7 +11,7 @@ export default function RejectForm({
 }: {
   booking: RequestRow;
   back: () => void;
-  action: ReturnType<typeof useCommand>;
+  action: ReturnType<typeof useUpdateBooking>;
 }) {
   const [reason, set] = useState("");
   const [custom, write] = useState("");
@@ -30,7 +30,7 @@ export default function RejectForm({
     >
       <p>
         Reject #{b.id} for {b.player.name} at {b.venue}? This releases the slot
-        and requests a demo refund.
+        and marks the refund as pending.
       </p>
       <label>
         Reason

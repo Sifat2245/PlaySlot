@@ -2,7 +2,7 @@ import Modal from "../../../../components/modal";
 import type { CalendarCell, Venue } from "@/types/owner";
 import { displayDate } from "@/lib/player";
 import { formatSlotRange } from "@/lib/date-time";
-import { useCommand } from "../../../components/api";
+import { useUpdateSlots } from "@/hooks/api/owner/slots";
 import { useOwner } from "../../../components/owner-provider";
 import { Problem } from "../../../components/shared";
 import { useState } from "react";
@@ -30,7 +30,7 @@ export default function SlotDialog({
   const { notify } = useOwner();
   const [remove, set] = useState(false);
 
-  const change = useCommand((m) => {
+  const change = useUpdateSlots((m) => {
     notify(m);
     close();
   });

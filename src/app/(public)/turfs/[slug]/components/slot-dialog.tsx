@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { usePublicTurf } from "@/hooks/api/public/turfs";
+import { useEffect, useRef, useState } from "react";
 import { CalendarDays, X } from "lucide-react";
 import type { TurfProps } from "@/types/turfs";
 import SlotPicker from "./slot-picker";
@@ -10,8 +11,18 @@ import action from "@/components/ui/action.module.css";
 export default function SlotDialog({ turf }: TurfProps) {
   const dialog = useRef<HTMLDialogElement>(null);
 
+  const [open, setOpen] = useState(false);
+  const availability = usePublicTurf(turf.slug, open);
+
+  function show() {
+    dialog.current?.showModal();
+    setOpen(true);
+  }
+
   useEffect(() => {
-    if (window.location.hash === "#slots") dialog.current?.showModal();
+    if (window.location.hash !== "#slots") return;
+    const frame = requestAnimationFrame(show);
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   return (
@@ -20,12 +31,13 @@ export default function SlotDialog({ turf }: TurfProps) {
         type="button"
         className={`${action.action} w-full justify-between font-heading text-lg`}
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={show}
       >
         Available slots <CalendarDays aria-hidden size={36} />
       </button>
       <dialog
         ref={dialog}
+        onClose={() => setOpen(false)}
         className={styles.dialog}
         aria-labelledby="slot-title"
         onClick={(event) => {
@@ -42,7 +54,20 @@ export default function SlotDialog({ turf }: TurfProps) {
             <X size={20} />
           </button>
         </div>
-        <SlotPicker turf={turf} />
+        {availability.isError ? (
+          <p role="alert" className="p-5">
+            Couldn’t refresh slots.{" "}
+            <button onClick={() => availability.refetch()}>Try again</button>
+          </p>
+        ) : availability.data === null ? (
+          <p className="p-5">This turf is no longer available.</p>
+        ) : availability.data ? (
+          <SlotPicker turf={availability.data} />
+        ) : (
+          <p className="p-5" role="status">
+            Loading slots…
+          </p>
+        )}
       </dialog>
     </>
   );

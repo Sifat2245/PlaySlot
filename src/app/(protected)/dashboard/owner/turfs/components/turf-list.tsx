@@ -80,6 +80,7 @@ export default function TurfList() {
             <option>Pending approval</option>
             <option>Deactivation requested</option>
             <option>Inactive</option>
+            <option>Suspended</option>
           </select>
         </label>
         <label>
@@ -108,7 +109,11 @@ export default function TurfList() {
         ))}
       </div>
       {!items.length && (
-        <p className="dash-box dash-empty">No matching turfs.</p>
+        <p className="dash-box dash-empty">
+          {turfs.length
+            ? "No matching turfs."
+            : "Add your first turf to submit it for admin approval."}
+        </p>
       )}
       <Pagination
         page={current}

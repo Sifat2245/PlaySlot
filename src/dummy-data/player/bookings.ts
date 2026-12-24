@@ -1,4 +1,4 @@
-import { turfs } from "@/dummy-data/turfs";
+import { turfs } from "./turfs";
 import type {
   BookingStatus,
   PaymentStatus,

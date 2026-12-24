@@ -46,12 +46,12 @@ export default function ActivityDetails({
         <Facts
           items={{
             "Transaction ID": b.transaction,
-            "Stripe payment intent": b.intent,
+            ...(b.intent && { "Stripe payment intent": b.intent }),
             "Booking ID": "#" + b.id,
             ...contact,
             ...paid,
             Currency: "BDT",
-            "Payment date": displayDate(b.paidOn),
+            "Payment date": b.paidOn ? displayDate(b.paidOn) : "—",
             "Refund amount": money(
               b.payment.startsWith("Refund") ? b.amount : 0,
             ),
@@ -69,7 +69,7 @@ export default function ActivityDetails({
             Duration: b.duration + " min",
             ...paid,
             ...(b.reason && { Reason: b.reason }),
-            Created: b.created.replace("T", " "),
+            Created: (b.createdAt ?? b.created).replace("T", " "),
             Updated: b.updated.replace("T", " "),
           }}
         />

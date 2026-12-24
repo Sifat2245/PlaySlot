@@ -3,11 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { blankVenue } from "@/dummy-data/owner";
+import { blankVenue } from "@/lib/owner/defaults";
+import { useSession } from "@/hooks/api/auth";
+import type { Venue } from "@/types/owner";
+import { LoadState } from "../../../../components/common";
+import { useTurf, useCreateTurf, useEditTurf } from "@/hooks/api/owner/turfs";
+import { authError } from "@/services/auth.service";
 import { readVenue } from "@/lib/owner/forms";
 import { useOwner } from "../../../components/owner-provider";
-import { useCommand } from "../../../components/api";
-import { Heading, Problem } from "../../../components/shared";
+import { Heading } from "../../../components/shared";
 import Basic from "./basic";
 import Location from "./location";
 import Availability from "./availability";
@@ -16,21 +20,33 @@ import Facilities from "./facilities";
 
 const list = "/dashboard/owner/turfs";
 
-export default function TurfEditor({ id }: { id?: string }) {
-  const { turfs, notify } = useOwner();
+export function EditTurf({ id }: { id: string }) {
+  const { data, isError, refetch } = useTurf(id);
+  if (!data) return <LoadState failed={isError} retry={refetch} />;
+  return <TurfEditor key={data.id} existing={data} />;
+}
+
+export default function TurfEditor({ existing }: { existing?: Venue }) {
+  const id = existing?.id;
+  const { notify } = useOwner();
   const router = useRouter();
-  const turf = id ? turfs.find((t) => t.id === id) : blankVenue;
+  const { data: user } = useSession();
+  const turf = existing ?? {
+    ...blankVenue,
+    phone: user?.businessPhone || user?.phone || "",
+  };
   const [photos, setPhotos] = useState(turf?.photos || []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const save = useCommand((m) => {
-    notify(m);
-    router.push(list);
-  });
+  const create = useCreateTurf();
+  const edit = useEditTurf();
+  const save = id ? edit : create;
 
-  if (!turf)
-    return <Link href={list}>Turf not found. Return to my turfs.</Link>;
+  function onSuccess() {
+    notify(id ? "Changes saved." : "Turf submitted for admin approval.");
+    router.push(list);
+  }
 
   return (
     <>
@@ -46,7 +62,8 @@ export default function TurfEditor({ id }: { id?: string }) {
           try {
             const values = readVenue(e.currentTarget, photos);
             setError("");
-            save.mutate({ action: "save", id, values });
+            if (id) edit.mutate({ id, values }, { onSuccess });
+            else create.mutate(values, { onSuccess });
           } catch (error) {
             setError(
               error instanceof Error
@@ -67,7 +84,7 @@ export default function TurfEditor({ id }: { id?: string }) {
         </div>
         <div className="editor-actions span-full">
           {error && <p role="alert">{error}</p>}
-          <Problem error={save.error} />
+          {!error && save.error && <p role="alert">{authError(save.error)}</p>}
           <Link href={list} className="dash-button secondary">
             Cancel
           </Link>

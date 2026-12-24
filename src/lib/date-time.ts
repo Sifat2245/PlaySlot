@@ -22,13 +22,6 @@ export function subscribeToClock(tick: () => void) {
   };
 }
 
-export function nextDay(date: string) {
-  const day = new Date(date + "T00:00:00Z");
-  day.setUTCDate(day.getUTCDate() + 1);
-
-  return day.toISOString().slice(0, 10);
-}
-
 export function minutes(time: string) {
   return Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 }

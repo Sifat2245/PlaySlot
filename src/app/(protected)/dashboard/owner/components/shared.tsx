@@ -1,3 +1,5 @@
+import { isAxiosError } from "axios";
+import { authError } from "@/services/auth.service";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { useOwner } from "./owner-provider";
@@ -58,5 +60,7 @@ export function TurfSelect({
 }
 
 export function Problem({ error }: { error: Error | null }) {
-  return error ? <p role="alert">{error.message}</p> : null;
+  return error ? (
+    <p role="alert">{isAxiosError(error) ? authError(error) : error.message}</p>
+  ) : null;
 }

@@ -1,13 +1,13 @@
 import { Check, X } from "lucide-react";
 import Image from "next/image";
 import { shortDate, paidRequest } from "@/lib/owner/time";
-import { useCommand } from "./api";
+import { useUpdateBooking } from "@/hooks/api/owner/bookings";
 import { useOwner } from "./owner-provider";
 import { Problem } from "./shared";
 
 export default function Requests() {
   const { recent, inspect, notify } = useOwner();
-  const change = useCommand(notify);
+  const change = useUpdateBooking(notify);
 
   return (
     <div className="owner-requests">

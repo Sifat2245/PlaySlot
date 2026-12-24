@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { LoadState } from "../components/common";
-import { useAdminOverview } from "@/hooks/api/admin";
+import { useAdminOverview } from "@/hooks/api/admin/overview";
 import Metrics from "./components/metrics";
 import Charts from "./components/charts";
 import Recent from "./components/recent";

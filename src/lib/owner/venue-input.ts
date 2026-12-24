@@ -85,7 +85,10 @@ export function parseVenue(value: unknown): VenueInput {
 
   const phone = text(fields.phone);
 
-  if (!/^\+?[\d ()-]{7,25}$/.test(phone))
+  if (
+    !/^\+?[\d ()-]{7,25}$/.test(phone) ||
+    !/^\d{7,15}$/.test(phone.replace(/\D/g, ""))
+  )
     throw Error("Enter a valid contact number.");
 
   if (

@@ -94,9 +94,9 @@ function cells(r: Row, view: View) {
 
 export function receiptLink(transaction: string, scope: "admin" | "owner") {
   return (
-    "/api/" +
+    "/api/payments?scope=" +
     scope +
-    "?view=payments&receipt=" +
+    "&receipt=" +
     encodeURIComponent(transaction)
   );
 }

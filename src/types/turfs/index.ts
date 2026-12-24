@@ -9,8 +9,6 @@ export type TurfSlot = {
 export type TurfOwner = {
   name: string;
   phone: string;
-  email: string;
-  demo?: boolean;
 };
 
 export type Turf = {

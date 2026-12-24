@@ -11,10 +11,9 @@ export function shift(date: string, n: number) {
 export const dayOf = (date: string) =>
   new Date(date + "T00:00:00Z").getUTCDay();
 
-export const hour = (n: number) => String(n).padStart(2, "0") + ":00";
 type Schedule = Pick<VenueInput, "open" | "close" | "duration">;
 
-export function slotStarts({ open, close, duration }: Schedule) {
+function slotStarts({ open, close, duration }: Schedule) {
   const first = minutes(open);
   const count = Math.floor((minutes(close) - first) / duration);
 
@@ -60,11 +59,6 @@ export function freeStarts(
     );
   });
 }
-
-export const bookingKey = (b: RequestRow) => b.date + "T" + b.start;
-
-export const occupies = (b: RequestRow) =>
-  b.status !== "Rejected" && b.status !== "Cancelled";
 
 export const paidRequest = (b: RequestRow) =>
   b.status === "Pending" && b.payment === "Paid";

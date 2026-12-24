@@ -8,10 +8,17 @@ import {
   CircleCheck,
   Flag,
 } from "lucide-react";
+import type { TurfSummary } from "@/types/owner";
 import { money } from "@/lib/player";
 import { useOwner } from "./owner-provider";
 
-export default function Metrics({ bookings = false }: { bookings?: boolean }) {
+export default function Metrics({
+  bookings = false,
+  summary,
+}: {
+  bookings?: boolean;
+  summary?: TurfSummary;
+}) {
   const { counts, income, turfs, schedule, occupancy } = useOwner();
 
   const common = [
@@ -21,7 +28,7 @@ export default function Metrics({ bookings = false }: { bookings?: boolean }) {
       Icon: CalendarDays,
     },
     {
-      label: bookings ? "Pending requests" : "Pending approvals",
+      label: "Pending bookings",
       value: counts.Pending,
       Icon: Clock3,
     },
@@ -43,7 +50,11 @@ export default function Metrics({ bookings = false }: { bookings?: boolean }) {
           value: money(income.reduce((a, b) => a + b.amount, 0)),
           Icon: Wallet,
         },
-        { label: "Total turfs", value: turfs.length, Icon: Store },
+        {
+          label: "Total turfs",
+          value: summary?.total ?? turfs.length,
+          Icon: Store,
+        },
         ...common,
         {
           label: "Today’s bookings",

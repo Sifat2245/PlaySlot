@@ -1,7 +1,7 @@
 import Modal from "../../../../components/modal";
 import type { Venue } from "@/types/owner";
 import { displayDate } from "@/lib/player";
-import { useCommand } from "../../../components/api";
+import { useUpdateSlots } from "@/hooks/api/owner/slots";
 import { useOwner } from "../../../components/owner-provider";
 import { Problem } from "../../../components/shared";
 
@@ -16,7 +16,7 @@ type Props = {
 export default function BlockForm({ turf, keys, day, close, done }: Props) {
   const { notify } = useOwner();
 
-  const change = useCommand((m) => {
+  const change = useUpdateSlots((m) => {
     notify(m);
     done();
   });

@@ -6,7 +6,7 @@ import { Avatar } from "../../components/dashboard-shell";
 import Modal from "../../components/modal";
 import { Badge } from "../../components/common";
 import Facts from "../components/facts";
-import { useUpdateUser } from "@/hooks/api/admin";
+import { useUpdateUser } from "@/hooks/api/admin/users";
 import { authError } from "@/services/auth.service";
 
 export default function UserDetails({
