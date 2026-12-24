@@ -78,7 +78,7 @@ export default function PasswordDialog({ close }: { close: () => void }) {
             type="button"
             className="dash-button secondary"
             disabled={change.isPending}
-            onClick={close}
+            data-dialog-close
           >
             Cancel
           </button>

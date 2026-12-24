@@ -1,7 +1,8 @@
+import { RowsSkeleton } from "../../../components/skeletons";
 import Pagination from "@/components/pagination";
 import type { BookingFilters } from "@/types/owner";
 import { useOwnerBookings } from "@/hooks/api/owner/bookings";
-import { LoadState } from "../../../components/common";
+import { LoadError } from "../../../components/common";
 import BookingTable from "./booking-table";
 
 export default function BookingResults({
@@ -13,7 +14,7 @@ export default function BookingResults({
 }) {
   const { data, isError, refetch } = useOwnerBookings(filters);
 
-  if (!data) return <LoadState failed={isError} retry={refetch} />;
+  if (!data) return isError ? <LoadError retry={refetch} /> : <RowsSkeleton />;
   if (!data.total) return <div className="dash-empty">No bookings found.</div>;
 
   return (

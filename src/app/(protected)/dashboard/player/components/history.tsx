@@ -1,5 +1,8 @@
 "use client";
 
+import { RowsSkeleton, StatsSkeleton } from "../../components/skeletons";
+import BookingsSkeleton from "../bookings/components/skeleton";
+import PaymentsSkeleton from "../payments/components/skeleton";
 import { useState } from "react";
 import { Search, X, Eye } from "lucide-react";
 import Pagination from "@/components/pagination";
@@ -14,7 +17,7 @@ import {
 import { usePlayerBookings } from "@/hooks/api/player/bookings";
 import { usePlayerPayments } from "@/hooks/api/player/payments";
 import SummaryCards from "../../components/summary-cards";
-import { Badge, Venue, Receipt, LoadState } from "../../components/common";
+import { Badge, Venue, Receipt, LoadError } from "../../components/common";
 import BookingMenu from "../bookings/components/booking-menu";
 import BookingDialog from "../bookings/components/booking-dialog";
 import TransactionDialog from "../payments/components/transaction-dialog";
@@ -67,6 +70,9 @@ export default function History({ view }: { view: "bookings" | "payments" }) {
   const transactions = usePlayerPayments(filters, payments);
   const { data, isError, refetch } = payments ? transactions : bookings;
 
+  if (!data && !isError && filters === defaults)
+    return payments ? <PaymentsSkeleton /> : <BookingsSkeleton />;
+
   const statuses = payments
     ? ["Paid", "Refund pending", "Refunded"]
     : ["Upcoming", "Approved", "Pending", "Completed", "Cancelled"];
@@ -91,6 +97,7 @@ export default function History({ view }: { view: "bookings" | "payments" }) {
             : "Manage your games and payment holds."}
         </p>
       </div>
+      {payments && !data && !isError && <StatsSkeleton count={3} />}
       {payments && data?.summary && (
         <SummaryCards summary={data.summary} payments />
       )}
@@ -183,7 +190,11 @@ export default function History({ view }: { view: "bookings" | "payments" }) {
             The end date must be on or after the start date.
           </p>
         ) : !data ? (
-          <LoadState failed={isError} retry={refetch} />
+          isError ? (
+            <LoadError retry={refetch} />
+          ) : (
+            <RowsSkeleton columns={payments ? 7 : 8} />
+          )
         ) : !data.items.length ? (
           <div className="dash-empty" role="status">
             <p>No matching {view}</p>

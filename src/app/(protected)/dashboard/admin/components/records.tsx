@@ -1,7 +1,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { Ellipsis, Eye, Download } from "lucide-react";
 import Image from "next/image";
-import { money, displayDate } from "@/lib/player";
+import { receiptUrl, money, displayDate } from "@/lib/player";
 import type { View, Row, UserUpdate } from "@/types/admin";
 import { Badge } from "../../components/common";
 import { Avatar } from "../../components/dashboard-shell";
@@ -95,15 +95,6 @@ function cells(r: Row, view: View) {
       ];
 }
 
-export function receiptLink(transaction: string, scope: "admin" | "owner") {
-  return (
-    "/api/payments?scope=" +
-    scope +
-    "&receipt=" +
-    encodeURIComponent(transaction)
-  );
-}
-
 export function canDownload(status: string) {
   return ["Paid", "Refund pending", "Refunded"].includes(status);
 }
@@ -191,7 +182,7 @@ export default function Records({
                       canDownload(r.payment) && (
                         <a
                           className="dash-icon"
-                          href={receiptLink(r.transaction, scope)}
+                          href={receiptUrl(r.transaction, scope)}
                           download
                           aria-label={"Download receipt " + r.transaction}
                         >

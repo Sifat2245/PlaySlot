@@ -1,5 +1,7 @@
 "use client";
 
+import { dismissDialog } from "@/lib/dialog";
+import SlotsSkeleton from "./slots-skeleton";
 import { usePublicTurf } from "@/hooks/api/public/turfs";
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, X } from "lucide-react";
@@ -24,7 +26,8 @@ export default function SlotDialog({
 
   useEffect(() => {
     const element = dialog.current;
-    const frame = window.location.hash === "#slots" ? requestAnimationFrame(show) : null;
+    const frame =
+      window.location.hash === "#slots" ? requestAnimationFrame(show) : null;
 
     return () => {
       if (frame !== null) cancelAnimationFrame(frame);
@@ -46,10 +49,15 @@ export default function SlotDialog({
       <dialog
         ref={dialog}
         onClose={() => setOpen(false)}
+        onCancel={(event) => {
+          event.preventDefault();
+          void dismissDialog(dialog.current);
+        }}
         className={styles.dialog}
         aria-labelledby="slot-title"
         onClick={(event) => {
-          if (event.target === event.currentTarget) dialog.current?.close();
+          if (event.target === event.currentTarget)
+            void dismissDialog(dialog.current);
         }}
       >
         <div className={styles.dialogBar}>
@@ -57,7 +65,7 @@ export default function SlotDialog({
           <button
             type="button"
             aria-label="Close slots"
-            onClick={() => dialog.current?.close()}
+            onClick={() => void dismissDialog(dialog.current)}
           >
             <X size={20} />
           </button>
@@ -72,9 +80,7 @@ export default function SlotDialog({
         ) : availability.data && open ? (
           <PlayerBooking turf={availability.data} hasSession={hasSession} />
         ) : (
-          <p className="p-5" role="status">
-            Loading slots…
-          </p>
+          <SlotsSkeleton />
         )}
       </dialog>
     </>

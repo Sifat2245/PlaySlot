@@ -68,7 +68,7 @@ export default function DeleteAccountDialog({ close }: { close: () => void }) {
           <button
             className="dash-button secondary"
             type="button"
-            onClick={close}
+            data-dialog-close
             disabled={remove.isPending}
           >
             Cancel

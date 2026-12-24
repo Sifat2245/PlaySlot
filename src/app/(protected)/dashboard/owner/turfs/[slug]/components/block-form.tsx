@@ -62,7 +62,7 @@ export default function BlockForm({ turf, keys, day, close, done }: Props) {
           <button
             className="dash-button secondary"
             type="button"
-            onClick={close}
+            data-dialog-close
           >
             Cancel
           </button>

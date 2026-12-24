@@ -79,7 +79,6 @@ Set these origins before building. Keep the database URL, JWT signing key and St
 | `src/app` | Public pages, authentication, dashboards and payment return pages |
 | `src/proxy.ts` | Session checks and role redirects |
 | `src/services` and `src/hooks/api` | Feature-specific requests and TanStack Query hooks |
-| `src/app/api/payments` | PDF and CSV downloads using authorized backend reports |
 | `src/dummy-data/home` | Homepage sample content |
 
 Run `npm run lint`, `npx tsc --noEmit` and `npm run build` before deployment. Use `npm start` to serve the production build locally. See [asset credits](ASSETS.md) for image sources.

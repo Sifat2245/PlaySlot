@@ -1,5 +1,6 @@
 "use client";
 
+import SlotsSkeleton from "./slots-skeleton";
 import { useLoginHref } from "@/hooks/use-login-href";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
@@ -140,9 +141,7 @@ export default function SlotPicker({ turf, user, create }: Props) {
           </span>
         </div>
         {!clock ? (
-          <p className="py-16" role="status">
-            Loading slots…
-          </p>
+          <SlotsSkeleton gridOnly />
         ) : (
           <>
             {groups.map(

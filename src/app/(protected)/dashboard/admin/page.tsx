@@ -1,8 +1,9 @@
 "use client";
 
+import AdminSkeleton from "./components/skeleton";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { LoadState } from "../components/common";
+import { LoadError } from "../components/common";
 import { useAdminOverview } from "@/hooks/api/admin/overview";
 import Metrics from "./components/metrics";
 import Charts from "./components/charts";
@@ -11,7 +12,7 @@ import Recent from "./components/recent";
 export default function AdminPage() {
   const { data, isError, refetch } = useAdminOverview();
 
-  if (!data) return <LoadState failed={isError} retry={refetch} />;
+  if (!data) return isError ? <LoadError retry={refetch} /> : <AdminSkeleton />;
 
   return (
     <>

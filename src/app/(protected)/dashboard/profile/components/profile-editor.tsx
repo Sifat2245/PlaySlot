@@ -133,7 +133,7 @@ export default function ProfileEditor({ close }: { close: () => void }) {
           <button
             type="button"
             className="dash-button secondary"
-            onClick={close}
+            data-dialog-close
           >
             Cancel
           </button>

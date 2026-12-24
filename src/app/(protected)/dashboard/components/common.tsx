@@ -30,7 +30,7 @@ export function Receipt({
   return (
     <a
       className={compact ? "dash-icon" : "dash-button secondary"}
-      href={receiptUrl(b)}
+      href={receiptUrl(b.transactionId)}
       download
       aria-label={`Download receipt for ${b.transactionId}`}
       title="Download PDF receipt"
@@ -55,25 +55,13 @@ export function Directions({ b }: { b: PlayerBooking }) {
   );
 }
 
-export function LoadState({
-  failed,
-  retry,
-}: {
-  failed: boolean;
-  retry: () => void;
-}) {
+export function LoadError({ retry }: { retry: () => void }) {
   return (
-    <div className="dash-empty" role="status">
-      {failed ? (
-        <>
-          <p>Couldn’t load this data.</p>
-          <button className="dash-button" onClick={retry}>
-            Try again
-          </button>
-        </>
-      ) : (
-        "Loading…"
-      )}
+    <div className="dash-empty" role="alert">
+      <p>Couldn’t load this data.</p>
+      <button className="dash-button" onClick={retry}>
+        Try again
+      </button>
     </div>
   );
 }

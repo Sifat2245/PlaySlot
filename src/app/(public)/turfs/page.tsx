@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import LoadingScreen from "@/components/loading-screen";
+import { DirectorySkeleton } from "./components/skeleton";
 import TurfDirectory from "./components/turf-directory";
 import styles from "./turfs.module.css";
 
@@ -22,7 +22,7 @@ export default function TurfsPage() {
           </h1>
         </div>
       </div>
-      <Suspense fallback={<LoadingScreen />}>
+      <Suspense fallback={<DirectorySkeleton />}>
         <TurfDirectory />
       </Suspense>
     </main>

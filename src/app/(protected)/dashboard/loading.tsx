@@ -1,1 +1,1 @@
-export { default } from "@/components/loading-screen";
+export { PageSkeleton as default } from "./components/dashboard-skeleton";

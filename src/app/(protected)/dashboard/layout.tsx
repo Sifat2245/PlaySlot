@@ -1,3 +1,4 @@
+import DashboardSkeleton from "./components/dashboard-skeleton";
 import { Suspense } from "react";
 import { getSessionUser } from "@/lib/session";
 import { redirect } from "next/navigation";
@@ -18,7 +19,7 @@ async function Session({ children }: { children: React.ReactNode }) {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<p className="p-5">Loading dashboard…</p>}>
+    <Suspense fallback={<DashboardSkeleton />}>
       <Session>{children}</Session>
     </Suspense>
   );

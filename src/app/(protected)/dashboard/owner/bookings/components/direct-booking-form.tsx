@@ -134,7 +134,7 @@ export default function DirectBookingForm({
         <button
           type="button"
           className="dash-button secondary"
-          onClick={close}
+          data-dialog-close
           disabled={change.isPending}
         >
           Cancel

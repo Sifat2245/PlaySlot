@@ -1,3 +1,4 @@
+import { SlotGridSkeleton } from "./skeleton";
 import { useState, useSyncExternalStore } from "react";
 import BookForPlayer from "../../../bookings/components/book-for-player";
 import TurfBookings from "../../components/turf-bookings";
@@ -5,7 +6,7 @@ import { Ban, CalendarOff } from "lucide-react";
 import { subscribeToClock, getDhakaDateTime } from "@/lib/date-time";
 import { freeStarts, operating, shift, shortDate } from "@/lib/owner/time";
 import type { Venue } from "@/types/owner";
-import { LoadState } from "../../../../components/common";
+import { LoadError } from "../../../../components/common";
 import { useSlots } from "@/hooks/api/owner/slots";
 import SlotGrid from "./slot-grid";
 import BlockForm from "./block-form";
@@ -43,7 +44,8 @@ export default function Schedule({
   const [selected, set] = useState<string[]>([]);
   const [blocking, block] = useState<"day" | "selected">();
 
-  if (!data || !now) return <LoadState failed={isError} retry={refetch} />;
+  if (!data || !now)
+    return isError ? <LoadError retry={refetch} /> : <SlotGridSkeleton />;
 
   const days = Array.from({ length: weekly ? 7 : 1 }, (_, i) => shift(date, i));
 

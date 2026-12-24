@@ -1,3 +1,4 @@
+import SlotsSkeleton from "./slots-skeleton";
 import { useSession } from "@/hooks/api/auth";
 import { useBookingHold } from "@/hooks/api/player/bookings";
 import { authError } from "@/services/auth.service";
@@ -18,12 +19,7 @@ export default function PlayerBooking({
     player?.id,
   );
 
-  if (session.isLoading || (player && hold.isPending))
-    return (
-      <p className="p-5" role="status">
-        Checking your booking…
-      </p>
-    );
+  if (session.isLoading || (player && hold.isPending)) return <SlotsSkeleton />;
 
   if (session.isError || (player && hold.isError))
     return (

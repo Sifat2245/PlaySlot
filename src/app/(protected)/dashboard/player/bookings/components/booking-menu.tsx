@@ -42,7 +42,7 @@ export default function BookingMenu({
               </Menu.LinkItem>
             )}
             {hasReceipt(b) && (
-              <Menu.LinkItem href={receiptUrl(b)} download>
+              <Menu.LinkItem href={receiptUrl(b.transactionId)} download>
                 <Download />
                 Download receipt
               </Menu.LinkItem>

@@ -1,10 +1,11 @@
 "use client";
 
+import { RowsSkeleton } from "../../components/skeletons";
 import { useState } from "react";
 import { RotateCcw, Download } from "lucide-react";
 import type { View, Report, Filters, Row, UserUpdate } from "@/types/admin";
 import Pagination from "@/components/pagination";
-import { LoadState } from "../../components/common";
+import { LoadError } from "../../components/common";
 import type { UseQueryResult } from "@tanstack/react-query";
 import Metrics from "./metrics";
 import Records from "./records";
@@ -53,7 +54,7 @@ export default function Registry({
     action?: UserUpdate["action"];
   }>();
   const close = () => open(undefined);
-  const { data, isError, refetch } = report;
+  const { data, refetch } = report;
 
   const [title, description, placeholder] =
     scope === "owner"
@@ -85,8 +86,10 @@ export default function Registry({
             className="dash-button secondary"
             download
             href={
-              "/api/payments?" +
-              new URLSearchParams({ ...filters, scope, export: "csv" })
+              "/backend/api/v1/" +
+              scope +
+              "/payments?" +
+              new URLSearchParams({ ...filters, export: "csv" })
             }
           >
             <Download size={16} />
@@ -138,8 +141,10 @@ export default function Registry({
             . Reset to see all turfs.
           </p>
         )}
-        {!data ? (
-          <LoadState failed={isError} retry={refetch} />
+        {report.isPending || report.isPlaceholderData ? (
+          <RowsSkeleton />
+        ) : !data ? (
+          <LoadError retry={refetch} />
         ) : data.total ? (
           <>
             <Records

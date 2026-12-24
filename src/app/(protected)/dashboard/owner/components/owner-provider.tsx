@@ -1,9 +1,10 @@
 "use client";
 
+import { OwnerPending } from "./pending";
 import { createContext, useContext, useState, useEffect } from "react";
 import type { Overview, OwnerActivity, RequestRow } from "@/types/owner";
 import { getDhakaDateTime } from "@/lib/date-time";
-import { LoadState } from "../../components/common";
+import { LoadError } from "../../components/common";
 import { useOwnerActivity } from "@/hooks/api/owner/overview";
 import { useMyTurfs } from "@/hooks/api/owner/turfs";
 import BookingDrawer from "../bookings/components/booking-drawer";
@@ -41,8 +42,9 @@ export default function OwnerProvider({
     return () => clearTimeout(id);
   }, [notice]);
 
-  if (!listings.data)
-    return <LoadState failed={listings.isError} retry={listings.refetch} />;
+  if (listings.isError && !listings.data)
+    return <LoadError retry={listings.refetch} />;
+  if (!listings.data || activity.isPending) return <OwnerPending />;
 
   const { stats, ...data }: OwnerActivity = activity.data ?? {
     today: getDhakaDateTime().slice(0, 10),

@@ -1,3 +1,4 @@
+import { SlotFieldSkeleton } from "../../../../components/skeletons";
 import { useState } from "react";
 import { freeStarts, operating } from "@/lib/owner/time";
 import type { CalendarCell, Venue } from "@/types/owner";
@@ -73,7 +74,9 @@ export default function SlotForm({
               required
             />
           </label>
-          {options.length ? (
+          {!data && !isError ? (
+            <SlotFieldSkeleton />
+          ) : options.length ? (
             <label>
               Time slot
               <select key={date} name="key" defaultValue={initial}>
@@ -88,9 +91,7 @@ export default function SlotForm({
             <p role="status">
               {isError
                 ? "Unable to load availability."
-                : data
-                  ? "No empty slots on this date. Select a different day."
-                  : "Checking slots…"}
+                : "No empty slots on this date. Select a different day."}
             </p>
           )}
         </>

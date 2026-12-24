@@ -1,5 +1,6 @@
 "use client";
 
+import { dismissDialog } from "@/lib/dialog";
 import { useEffect, useRef, useState } from "react";
 import { GoogleOAuthProvider, useGoogleOneTapLogin } from "@react-oauth/google";
 import { useGoogleLogin } from "@/hooks/api/auth";
@@ -48,12 +49,16 @@ function Prompt() {
         aria-label="Choose your PlaySlot role"
         className="m-auto w-[min(92vw,500px)] rounded-2xl bg-white p-6 text-navy backdrop:bg-navy/70 sm:p-8"
         onCancel={(event) => {
-          if (login.isPending) event.preventDefault();
-          else login.reset();
+          event.preventDefault();
+          if (!login.isPending) void dismissDialog(dialog.current, login.reset);
         }}
       >
         <div className={styles.inner}>
-          <GoogleRolePicker {...login.rolePicker} cancelLabel="Cancel" />
+          <GoogleRolePicker
+            {...login.rolePicker}
+            cancelLabel="Cancel"
+            onCancel={() => void dismissDialog(dialog.current, login.reset)}
+          />
         </div>
       </dialog>
     );

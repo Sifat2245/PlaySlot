@@ -49,7 +49,7 @@ export default function Generate({ turf, close }: Props) {
           <button
             type="button"
             className="dash-button secondary"
-            onClick={close}
+            data-dialog-close
           >
             Cancel
           </button>

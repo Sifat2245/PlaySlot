@@ -3,6 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import { useRef, useState, startTransition, useOptimistic } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
+import { VenueSkeletons } from "@/components/skeleton";
+import { TurfFiltersSkeleton } from "./skeleton";
 import Pagination from "@/components/pagination";
 import ActiveFilters from "./active-filters";
 import TurfFilters from "./turf-filters";
@@ -120,7 +122,7 @@ export default function TurfDirectory() {
       <div className={styles.layout}>
         <aside id="filters" className={open ? styles.open : ""}>
           {options.isPending ? (
-            <p role="status">Loading filters…</p>
+            <TurfFiltersSkeleton />
           ) : options.isError ? (
             <button onClick={() => options.refetch()}>
               Couldn’t load filters. Retry
@@ -167,14 +169,7 @@ export default function TurfDirectory() {
           </div>
           <ActiveFilters filters={filters} update={update} />
           {loading ? (
-            <div aria-hidden className={styles.grid}>
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="h-48 rounded-xl bg-slate-100 motion-safe:animate-pulse"
-                />
-              ))}
-            </div>
+            <VenueSkeletons count={Math.min(limit, 3)} />
           ) : results.isError ? (
             <div role="alert" className="py-16 text-center">
               <p>Couldn’t load turfs. Try again or clear the filters.</p>

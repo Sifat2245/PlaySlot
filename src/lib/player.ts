@@ -29,8 +29,18 @@ export const directions = (b: PlayerBooking) =>
   "https://www.google.com/maps/dir/?api=1&destination=" +
   encodeURIComponent(b.address);
 
-export const receiptUrl = (b: Pick<PlayerBooking, "transactionId">) =>
-  "/api/payments?scope=player&receipt=" + encodeURIComponent(b.transactionId);
+export function receiptUrl(
+  transaction: string,
+  scope: "player" | "owner" | "admin" = "player",
+) {
+  return (
+    "/backend/api/v1/" +
+    scope +
+    "/payments/" +
+    encodeURIComponent(transaction) +
+    "/receipt"
+  );
+}
 
 export const isActiveHold = (b: PlayerBooking) =>
   b.status === "Pending" &&

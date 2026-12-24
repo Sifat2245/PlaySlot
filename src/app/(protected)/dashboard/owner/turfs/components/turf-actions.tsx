@@ -54,7 +54,7 @@ export default function TurfActions({ turf }: { turf: Listing }) {
           </p>
           {action.error && <p role="alert">{authError(action.error)}</p>}
           <div className="dash-actions">
-            <button className="dash-button secondary" onClick={close}>
+            <button className="dash-button secondary" data-dialog-close>
               {turf.protected ? "Close" : "Cancel"}
             </button>
             {!turf.protected && (

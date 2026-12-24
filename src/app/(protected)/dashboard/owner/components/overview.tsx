@@ -1,10 +1,11 @@
 "use client";
 
+import OwnerSkeleton from "./skeleton";
 import Link from "next/link";
 import { CalendarDays, Clock3, Store } from "lucide-react";
 import { displayDate } from "@/lib/player";
 import { useOwnerOverview } from "@/hooks/api/owner/overview";
-import { LoadState } from "../../components/common";
+import { LoadError } from "../../components/common";
 import { useOwner } from "./owner-provider";
 import { Heading, NewTurf } from "./shared";
 import Metrics from "./metrics";
@@ -17,7 +18,7 @@ export default function Overview() {
   const { today } = useOwner();
   const { data, isError, refetch } = useOwnerOverview();
 
-  if (!data) return <LoadState failed={isError} retry={refetch} />;
+  if (!data) return isError ? <LoadError retry={refetch} /> : <OwnerSkeleton />;
 
   return (
     <>

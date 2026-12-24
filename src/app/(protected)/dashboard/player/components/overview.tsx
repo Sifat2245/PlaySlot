@@ -1,5 +1,6 @@
 "use client";
 
+import PlayerSkeleton from "./skeleton";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -11,7 +12,7 @@ import {
 } from "lucide-react";
 import { useProfile } from "../../components/dashboard-shell";
 import { usePlayerOverview } from "@/hooks/api/player/overview";
-import { Badge, Venue, LoadState } from "../../components/common";
+import { Badge, Venue, LoadError } from "../../components/common";
 import SummaryCards from "../../components/summary-cards";
 import BookingDialog from "../bookings/components/booking-dialog";
 import NextGame from "./next-game";
@@ -23,7 +24,8 @@ export default function Overview() {
   const { data, isError, refetch } = usePlayerOverview();
   const [selected, select] = useState<PlayerBooking | null>(null);
 
-  if (!data) return <LoadState failed={isError} retry={refetch} />;
+  if (!data)
+    return isError ? <LoadError retry={refetch} /> : <PlayerSkeleton />;
 
   const { summary, items } = data;
 

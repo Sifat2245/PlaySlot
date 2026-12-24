@@ -1,3 +1,4 @@
+import { SlotFieldSkeleton } from "../../../components/skeletons";
 import { Clock3 } from "lucide-react";
 import type { CalendarCell } from "@/types/owner";
 import { money, slotTime } from "@/lib/player";
@@ -43,22 +44,26 @@ export default function BookingSlotFields({
           onChange={(e) => changeDate(e.target.value)}
         />
       </label>
-      <label>
-        Time slot (Dhaka)
-        <select
-          required
-          value={slot?.key ?? ""}
-          disabled={disabled || !slots.length || failed}
-          onChange={(e) => select(e.target.value)}
-        >
-          <option value="">{loading ? "Checking…" : "Select a time"}</option>
-          {slots.map((s) => (
-            <option key={s.key} value={s.key}>
-              {slotTime(s.key.slice(11), s.duration)}
-            </option>
-          ))}
-        </select>
-      </label>
+      {loading ? (
+        <SlotFieldSkeleton />
+      ) : (
+        <label>
+          Time slot (Dhaka)
+          <select
+            required
+            value={slot?.key ?? ""}
+            disabled={disabled || !slots.length || failed}
+            onChange={(e) => select(e.target.value)}
+          >
+            <option value="">Select a time</option>
+            {slots.map((s) => (
+              <option key={s.key} value={s.key}>
+                {slotTime(s.key.slice(11), s.duration)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {failed ? (
         <p className="span-full" role="alert">
           Unable to load slots. Try another date or reopen the form.

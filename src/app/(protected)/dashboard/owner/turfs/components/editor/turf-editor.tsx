@@ -1,12 +1,13 @@
 "use client";
 
+import EditorSkeleton from "../../[slug]/edit/components/skeleton";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { blankVenue } from "@/lib/owner/defaults";
 import { useSession } from "@/hooks/api/auth";
 import type { Venue } from "@/types/owner";
-import { LoadState } from "../../../../components/common";
+import { LoadError } from "../../../../components/common";
 import { useTurf, useCreateTurf, useEditTurf } from "@/hooks/api/owner/turfs";
 import { authError } from "@/services/auth.service";
 import { readVenue } from "@/lib/owner/forms";
@@ -22,7 +23,8 @@ const list = "/dashboard/owner/turfs";
 
 export function EditTurf({ id }: { id: string }) {
   const { data, isError, refetch } = useTurf(id);
-  if (!data) return <LoadState failed={isError} retry={refetch} />;
+  if (!data)
+    return isError ? <LoadError retry={refetch} /> : <EditorSkeleton />;
   return <TurfEditor key={data.id} existing={data} />;
 }
 

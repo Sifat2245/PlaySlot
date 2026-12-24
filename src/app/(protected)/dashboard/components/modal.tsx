@@ -1,3 +1,4 @@
+import { dismissDialog } from "@/lib/dialog";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
@@ -31,9 +32,18 @@ export default function Modal({
       data-drawer={drawer}
       data-size={size}
       aria-labelledby={heading}
-      onCancel={close}
+      onCancel={(event) => {
+        event.preventDefault();
+        void dismissDialog(dialog.current, close);
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) close();
+        if (
+          e.target === e.currentTarget ||
+          (e.target instanceof Element &&
+            e.target.closest("[data-dialog-close]"))
+        ) {
+          void dismissDialog(dialog.current, close);
+        }
       }}
     >
       <div>
@@ -42,7 +52,7 @@ export default function Modal({
           <button
             className="dash-icon"
             aria-label="Close dialog"
-            onClick={close}
+            data-dialog-close
           >
             <X size={20} />
           </button>

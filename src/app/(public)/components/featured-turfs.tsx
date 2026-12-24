@@ -1,3 +1,4 @@
+import { VenueSkeletons } from "@/components/skeleton";
 import { Suspense } from "react";
 import { featuredTurfs } from "@/lib/public-turfs";
 import TurfCard from "../turfs/components/turf-card";
@@ -26,7 +27,7 @@ export default function FeaturedTurfs() {
       <h2>
         Featured <span>turfs</span>
       </h2>
-      <Suspense fallback={<p role="status">Loading turfs…</p>}>
+      <Suspense fallback={<VenueSkeletons />}>
         <TurfList />
       </Suspense>
       <div className="mt-8 flex justify-center">

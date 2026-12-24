@@ -102,7 +102,7 @@ export default function PaymentResult({
             <ArrowUpRight size={18} />
           </Link>
           {b?.paymentIntentId && (
-            <a download href={receiptUrl({ transactionId: b.paymentIntentId })}>
+            <a download href={receiptUrl(b.paymentIntentId)}>
               <Download size={17} />
               PDF receipt
             </a>

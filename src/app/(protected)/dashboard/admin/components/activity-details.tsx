@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { Activity } from "@/types/admin";
-import { money, slotTime, displayDate } from "@/lib/player";
+import { receiptUrl, money, slotTime, displayDate } from "@/lib/player";
 import { Badge } from "../../components/common";
 import Modal from "../../components/modal";
-import { canDownload, receiptLink } from "./records";
+import { canDownload } from "./records";
 import Facts from "./facts";
 
 export default function ActivityDetails({
@@ -84,7 +84,7 @@ export default function ActivityDetails({
               <a
                 className="dash-button secondary"
                 download
-                href={receiptLink(b.transaction, scope)}
+                href={receiptUrl(b.transaction, scope)}
               >
                 Download receipt
               </a>

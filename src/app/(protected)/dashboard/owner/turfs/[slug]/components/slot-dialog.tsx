@@ -73,7 +73,7 @@ export default function SlotDialog({
             >
               {remove ? "Confirm deletion" : "Unblock slot"}
             </button>
-            <button className="dash-button secondary" onClick={close}>
+            <button className="dash-button secondary" data-dialog-close>
               Cancel
             </button>
           </div>
