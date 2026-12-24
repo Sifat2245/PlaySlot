@@ -49,11 +49,3 @@ export const facilities = [
 ] as const;
 
 export const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-export const reasons = [
-  "Maintenance issue",
-  "Venue unavailable",
-  "Weather conditions",
-  "Emergency closure",
-  "Other",
-];

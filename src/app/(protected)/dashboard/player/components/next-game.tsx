@@ -47,6 +47,7 @@ export default function NextGame({
   return (
     <section className="next-game">
       <Image
+        unoptimized
         src={game?.image || "/banner/banner-bg.jpg"}
         fill
         sizes="(max-width: 950px) 100vw, 64vw"

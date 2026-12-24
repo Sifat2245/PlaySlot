@@ -13,9 +13,9 @@ export default function About() {
         <div>
           <p>
             Compare football turfs across Dhaka by neighbourhood, surface and
-            team size. Pick a one-hour slot and check the total before you book.
+            team size. Pick a slot and check the total before you book.
           </p>
-            <Action href="/about">About PlaySlot</Action>
+          <Action href="/about">About PlaySlot</Action>
         </div>
         {[1, 2].map((i) => (
           <Image

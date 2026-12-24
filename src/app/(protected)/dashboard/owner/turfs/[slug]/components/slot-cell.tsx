@@ -20,8 +20,7 @@ type Props = {
 };
 
 function state(s?: CalendarCell) {
-  if (s?.booking?.status === "Pending")
-    return s.booking.payment === "Paid" ? "Pending approval" : "Reserved";
+  if (s?.booking?.status === "Pending") return "On hold";
 
   if (s?.booking) return "Booked";
   if (s?.reason) return "Blocked";

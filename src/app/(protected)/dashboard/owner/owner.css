@@ -240,7 +240,7 @@
   gap: 8px;
 }
 .owner-schedule button,
-.owner-requests > div {
+.owner-recent > div {
   width: 100%;
   display: flex;
   align-items: center;
@@ -278,24 +278,8 @@
   margin-top: 2px;
 }
 .owner-schedule button:hover,
-.owner-requests > div:has(.owner-person:hover) {
+.owner-recent > div:has(.owner-person:hover) {
   background: #f7f9fb;
-}
-.owner-requests .dash-icon {
-  border-radius: 50%;
-  flex: none;
-}
-.owner-requests .yes {
-  margin-left: auto;
-  color: #147545;
-  background: #e4f7ec;
-}
-.owner-requests .no {
-  color: #c13745;
-  background: #fff0f0;
-}
-.owner-requests .dash-icon:hover {
-  box-shadow: inset 0 0 0 1px currentColor;
 }
 .owner-table strong,
 .owner-person strong,
@@ -540,13 +524,9 @@
   --tone: #14784c;
   --pale: #e8f8ef;
 }
-[data-state="Reserved"] {
+[data-state="On hold"] {
   --tone: #805f00;
   --pale: #fff5c6;
-}
-[data-state="Pending approval"] {
-  --tone: #a84908;
-  --pale: #ffead8;
 }
 [data-state="Booked"] {
   --tone: #235fad;
@@ -658,7 +638,7 @@
   .owner-metrics .metric svg {
     display: none;
   }
-  .owner-requests > div,
+  .owner-recent > div,
   .owner-schedule button {
     padding-inline: 14px;
   }
@@ -751,7 +731,7 @@
     font-size: 13px;
   }
   .owner-schedule button,
-  .owner-requests > div {
+  .owner-recent > div {
     gap: 7px;
     font-size: 13px;
     padding: 11px;

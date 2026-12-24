@@ -41,11 +41,7 @@ export type BookingCommand =
       price: number;
     }
   | { action: "record-payment"; id: string; cash?: boolean }
-  | {
-      action: "approve" | "complete";
-      id: string;
-    }
-  | { action: "reject"; id: string; reason: string };
+  | { action: "complete"; id: string };
 
 export type SlotCommand =
   | ({ action: "generate"; id: string } & OperatingHours)

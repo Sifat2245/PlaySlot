@@ -70,8 +70,7 @@ export default function Footer({ turfs }: { turfs: { area: string }[] }) {
         <div className={`wrap ${styles.bottom}`}>
           <span>© 2026 PlaySlot</span>
           <span>
-            Design preview · All venues, statistics, events and profiles are
-            examples.
+            Homepage statistics, events, scores, coaches and articles are examples.
           </span>
           <a href="#home">
             Back to top <ArrowUp size={16} aria-hidden />

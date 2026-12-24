@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { CircleUserRound } from "lucide-react";
-import { useState } from "react";
 import type { RequestRow } from "@/types/owner";
 import { money, displayDate, slotTime } from "@/lib/player";
 import BookingActions from "./booking-actions";
@@ -8,7 +7,6 @@ import { Badge } from "../../../components/common";
 import Modal from "../../../components/modal";
 import { useUpdateBooking } from "@/hooks/api/owner/bookings";
 import { Problem } from "../../components/shared";
-import RejectForm from "./reject-form";
 
 function Facts({ items }: { items: Record<string, React.ReactNode> }) {
   return (
@@ -25,30 +23,15 @@ function Facts({ items }: { items: Record<string, React.ReactNode> }) {
 
 type Props = {
   booking: RequestRow;
-  reject: boolean;
   close: () => void;
   notify: (message: string) => void;
 };
 
-export default function BookingDrawer({
-  booking: b,
-  close,
-  reject,
-  notify,
-}: Props) {
-  const [rejecting, set] = useState(reject);
-
+export default function BookingDrawer({ booking: b, close, notify }: Props) {
   const action = useUpdateBooking((message) => {
     close();
     notify(message);
   });
-
-  if (rejecting)
-    return (
-      <Modal title="Reject booking" close={close}>
-        <RejectForm booking={b} back={() => set(false)} action={action} />
-      </Modal>
-    );
 
   const paid = b.payment !== "Unpaid";
 
@@ -93,7 +76,7 @@ export default function BookingDrawer({
         }}
       />
       <Problem error={action.error} />
-      <BookingActions booking={b} action={action} reject={() => set(true)} />
+      <BookingActions booking={b} action={action} />
     </Modal>
   );
 }

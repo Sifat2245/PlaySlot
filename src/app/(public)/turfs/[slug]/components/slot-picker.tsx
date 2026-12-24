@@ -9,7 +9,7 @@ import {
   getDhakaDateTime,
   subscribeToClock,
 } from "@/lib/date-time";
-import type { TurfProps } from "@/types/turfs";
+import type { TurfProps, TurfSlot } from "@/types/turfs";
 import styles from "../details.module.css";
 
 import type { AuthUser } from "@/types/auth";
@@ -20,6 +20,13 @@ type Props = TurfProps & {
   user: AuthUser | null | undefined;
   create: ReturnType<typeof useBookingHold>["create"];
 };
+
+function slotStatus(slot: TurfSlot, expired: boolean) {
+  if (expired) return "Past";
+  if (slot.available) return "Available";
+  if (slot.held) return "On hold";
+  return slot.blocked ? "Blocked" : "Booked";
+}
 
 export default function SlotPicker({ turf, user, create }: Props) {
   const clock = useSyncExternalStore(
@@ -123,6 +130,10 @@ export default function SlotPicker({ turf, user, create }: Props) {
           </span>
           <span>
             <i />
+            On hold
+          </span>
+          <span>
+            <i />
             Unavailable
           </span>
         </div>
@@ -142,16 +153,14 @@ export default function SlotPicker({ turf, user, create }: Props) {
                         const expired = date === today && s.time <= currentTime;
                         const disabled = !s.available || expired;
 
-                        const status = expired
-                          ? "Past"
-                          : !s.available
-                            ? s.blocked
-                              ? "Blocked"
-                              : "Booked"
-                            : "Available";
+                        const status = slotStatus(s, expired);
 
                         return (
-                          <label key={s.time} title={status}>
+                          <label
+                            key={s.time}
+                            title={status}
+                            data-held={s.held && !expired}
+                          >
                             <input
                               type="radio"
                               name="time"
@@ -243,7 +252,7 @@ export default function SlotPicker({ turf, user, create }: Props) {
                 </label>
               </div>
               <p className="mb-3 text-sm text-slate-600">
-                Hold this slot for up to 15 minutes or until kickoff. Pay
+                Hold this slot for up to 5 minutes or until kickoff. Pay
                 securely with Stripe during your hold.
               </p>
               <button type="submit" disabled={create.isPending}>

@@ -1,7 +1,10 @@
 "use client";
 
+import type { ListFilters } from "@/types/player";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  getBookings,
   getHold,
   createBooking,
   releaseHold,
@@ -24,7 +27,7 @@ export function useBookingHold(
 
   function refresh() {
     void client.invalidateQueries({ queryKey: ["public", "turfs", slug] });
-    void client.invalidateQueries({ queryKey });
+    void client.invalidateQueries({ queryKey: ["player"] });
   }
 
   const create = useMutation({
@@ -40,4 +43,25 @@ export function useBookingHold(
   });
 
   return { hold, create, release, refresh };
+}
+
+export function usePlayerBookings(filters: ListFilters, enabled: boolean) {
+  return useQuery({
+    queryKey: ["player", "bookings", filters],
+    enabled,
+    queryFn: ({ signal }) => getBookings(filters, signal),
+    retry: 1,
+    refetchInterval: 30000,
+  });
+}
+
+export function useReleaseHold() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: releaseHold,
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ["player"] });
+      void client.invalidateQueries({ queryKey: ["public", "turfs"] });
+    },
+  });
 }

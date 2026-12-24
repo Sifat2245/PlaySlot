@@ -1,3 +1,4 @@
+import { bookingLabel } from "@/lib/player";
 import { X } from "lucide-react";
 import type { BookingFilters } from "@/types/owner";
 import { TurfSelect } from "../../components/shared";
@@ -17,13 +18,16 @@ export default function Filters({
   return (
     <>
       <div className="history-tabs" role="group" aria-label="Booking status">
-        {["", ...Object.keys(counts)].map((s) => (
+        {[
+          "",
+          ...Object.keys(counts).filter((s) => s !== "Rejected" || counts[s]),
+        ].map((s) => (
           <button
             key={s}
             aria-pressed={f.status === s}
             onClick={() => update({ status: s })}
           >
-            {s || "All bookings"}
+            {bookingLabel(s) || "All bookings"}
           </button>
         ))}
       </div>

@@ -122,15 +122,7 @@
   font-weight: 600;
   color: var(--color-navy);
 }
-.demo-label {
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 5px;
-  color: #546479;
-  background: #edf2f5;
-  padding: 5px 9px;
-  margin-left: auto;
-}
+
 .dash-user > span:last-child {
   max-width: 160px;
   overflow: hidden;
@@ -553,14 +545,15 @@
   padding-inline: 9px;
   font-size: 13px;
 }
-.records th,
-.record-id {
+.records th {
   white-space: nowrap;
 }
 .records td {
   font-variant-numeric: tabular-nums;
 }
 .record-id {
+  max-width: 19ch;
+  text-align:left;
   color: #20466a;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1422,4 +1415,10 @@ html:has(.dash-dialog[open]) {
   height: 18px;
   flex-shrink: 0;
   accent-color: #b42318;
+}
+
+.player-dashboard .record-id,
+.player-dashboard .records td,
+.player-dashboard .dash-details dd {
+  overflow-wrap: anywhere;
 }

@@ -7,13 +7,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import {
-  canCancel,
-  canPay,
-  canRebook,
-  hasReceipt,
-  receiptUrl,
-} from "@/lib/player";
+import { isActiveHold, canRebook, hasReceipt, receiptUrl } from "@/lib/player";
 import type { PlayerBooking, BookingAction } from "@/types/player";
 
 export default function BookingMenu({
@@ -35,7 +29,7 @@ export default function BookingMenu({
               <Eye />
               View details
             </Menu.Item>
-            {canPay(b) && (
+            {isActiveHold(b) && (
               <Menu.Item onClick={() => open("pay")}>
                 <CreditCard />
                 {b.payment === "Failed" ? "Retry payment" : "Pay now"}
@@ -53,13 +47,13 @@ export default function BookingMenu({
                 Download receipt
               </Menu.LinkItem>
             )}
-            {canCancel(b) && (
+            {isActiveHold(b) && (
               <Menu.Item
                 className="text-red-700"
                 onClick={() => open("cancel")}
               >
                 <X />
-                Cancel booking
+                Release hold
               </Menu.Item>
             )}
           </Menu.Popup>

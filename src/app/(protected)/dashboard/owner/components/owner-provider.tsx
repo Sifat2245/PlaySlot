@@ -9,7 +9,7 @@ import { useMyTurfs } from "@/hooks/api/owner/turfs";
 import BookingDrawer from "../bookings/components/booking-drawer";
 
 type OwnerContext = Overview & {
-  inspect: (booking: RequestRow, reject?: boolean) => void;
+  inspect: (booking: RequestRow) => void;
   notify: (message: string) => void;
 };
 
@@ -30,7 +30,7 @@ export default function OwnerProvider({
 }) {
   const listings = useMyTurfs();
   const activity = useOwnerActivity();
-  const [detail, set] = useState<{ booking: RequestRow; reject: boolean }>();
+  const [detail, set] = useState<RequestRow>();
   const [notice, notify] = useState("");
 
   useEffect(() => {
@@ -69,7 +69,7 @@ export default function OwnerProvider({
       value={{
         ...data,
         turfs,
-        inspect: (booking, reject = false) => set({ booking, reject }),
+        inspect: set,
         notify,
       }}
     >
@@ -85,7 +85,7 @@ export default function OwnerProvider({
       {children}
       {detail && (
         <BookingDrawer
-          {...detail}
+          booking={detail}
           close={() => set(undefined)}
           notify={notify}
         />

@@ -4,6 +4,7 @@ export type TurfSlot = {
   price?: number;
   duration?: number;
   blocked?: boolean;
+  held?: boolean;
 };
 
 export type TurfOwner = {

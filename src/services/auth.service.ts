@@ -1,5 +1,4 @@
 import { isAxiosError } from "axios";
-import axiosPublic from "@/hooks/axiosPublic";
 import axiosSecure from "@/hooks/axiosSecure";
 import type {
   AuthResponse,
@@ -11,7 +10,7 @@ import type {
 } from "@/types/auth";
 
 export async function register(values: SignupValues) {
-  const { data } = await axiosPublic.post<AuthResponse>(
+  const { data } = await axiosSecure.post<AuthResponse>(
     "/auth/register",
     values,
   );

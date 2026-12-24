@@ -1,5 +1,5 @@
 import { clockTime, minutes } from "../date-time";
-import type { VenueInput, RequestRow } from "@/types/owner";
+import type { VenueInput } from "@/types/owner";
 
 export function shift(date: string, n: number) {
   const d = new Date(date + "T00:00:00Z");
@@ -59,9 +59,6 @@ export function freeStarts(
     );
   });
 }
-
-export const paidRequest = (b: RequestRow) =>
-  b.status === "Pending" && b.payment === "Paid";
 
 export function shortDate(date: string) {
   return new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", {

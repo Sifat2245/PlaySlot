@@ -29,17 +29,24 @@ export const directions = (b: PlayerBooking) =>
   "https://www.google.com/maps/dir/?api=1&destination=" +
   encodeURIComponent(b.address);
 
-export const receiptUrl = (b: PlayerBooking) =>
-  "/api/player?receipt=" + encodeURIComponent(b.transactionId);
+export const receiptUrl = (b: Pick<PlayerBooking, "transactionId">) =>
+  "/api/payments?scope=player&receipt=" + encodeURIComponent(b.transactionId);
 
-export const canCancel = (b: PlayerBooking) =>
-  b.status === "Pending" && startTime(b) > Date.now();
+export const isActiveHold = (b: PlayerBooking) =>
+  b.status === "Pending" &&
+  b.payment === "Unpaid" &&
+  startTime(b) > Date.now() &&
+  !!b.expiresAt &&
+  Date.parse(b.expiresAt) > Date.now();
 
-export const canPay = (b: PlayerBooking) =>
-  canCancel(b) && (b.payment === "Unpaid" || b.payment === "Failed");
+export function bookingLabel(status: string) {
+  if (status === "Approved") return "Confirmed";
+  if (status === "Pending") return "On hold";
+  return status;
+}
 
 export const canRebook = (b: PlayerBooking) =>
-  ["Completed", "Cancelled", "Rejected"].includes(b.status);
+  !!b.slug && ["Completed", "Cancelled", "Rejected"].includes(b.status);
 
 export const hasReceipt = (b: PlayerBooking) =>
   ["Paid", "Refunded", "Refund pending"].includes(b.payment);

@@ -1,3 +1,4 @@
+import PasswordInput from "./password-input";
 import { useForm } from "react-hook-form";
 import { KeyRound } from "lucide-react";
 import { useChangePassword } from "@/hooks/api/auth";
@@ -21,52 +22,45 @@ export default function PasswordDialog({ close }: { close: () => void }) {
         className="dash-form"
         onSubmit={handleSubmit((values) => change.mutate(values))}
       >
-        <label>
-          Current password
-          <input
-            type="password"
-            required
-            maxLength={128}
-            autoComplete="current-password"
-            {...register("currentPassword", { deps: "newPassword" })}
-          />
-        </label>
-        <label>
-          New password
-          <input
-            type="password"
-            required
-            minLength={8}
-            maxLength={128}
-            placeholder="At least 8 characters"
-            autoComplete="new-password"
-            {...register("newPassword", {
-              validate: (value, form) =>
-                value !== form.currentPassword ||
-                "Choose a different password.",
-              deps: "confirmPassword",
-            })}
-          />
-          {errors.newPassword && (
-            <span role="alert">{errors.newPassword.message}</span>
-          )}
-        </label>
-        <label>
-          Confirm password
-          <input
-            type="password"
-            required
-            maxLength={128}
-            autoComplete="new-password"
-            {...register("confirmPassword", {
-              validate: (value, form) =>
-                value === form.newPassword || "Passwords do not match.",
-            })}
-          />
-          {errors.confirmPassword && (
-            <span role="alert">{errors.confirmPassword.message}</span>
-          )}
-        </label>
+        <PasswordInput
+          label="Current password"
+          required
+          maxLength={128}
+          autoComplete="current-password"
+          {...register("currentPassword", { deps: "newPassword" })}
+        />
+
+        <PasswordInput
+          label="New password"
+          required
+          minLength={8}
+          maxLength={128}
+          placeholder="At least 8 characters"
+          autoComplete="new-password"
+          {...register("newPassword", {
+            validate: (value, form) =>
+              value !== form.currentPassword || "Choose a different password.",
+            deps: "confirmPassword",
+          })}
+        />
+        {errors.newPassword && (
+          <span role="alert">{errors.newPassword.message}</span>
+        )}
+
+        <PasswordInput
+          label="Confirm password"
+          required
+          maxLength={128}
+          autoComplete="new-password"
+          {...register("confirmPassword", {
+            validate: (value, form) =>
+              value === form.newPassword || "Passwords do not match.",
+          })}
+        />
+        {errors.confirmPassword && (
+          <span role="alert">{errors.confirmPassword.message}</span>
+        )}
+
         <p className="dash-help">
           Changing your password signs you out on all devices.
         </p>

@@ -28,7 +28,7 @@ export default function Metrics({
       Icon: CalendarDays,
     },
     {
-      label: "Pending bookings",
+      label: "Payment holds",
       value: counts.Pending,
       Icon: Clock3,
     },
@@ -38,7 +38,7 @@ export default function Metrics({
     ? [
         ...common,
         {
-          label: "Approved bookings",
+          label: "Confirmed bookings",
           value: counts.Approved,
           Icon: CircleCheck,
         },

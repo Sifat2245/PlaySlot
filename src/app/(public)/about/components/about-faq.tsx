@@ -28,8 +28,8 @@ export default function AboutFaq() {
           </summary>
           <p>
             Each listing shows the hourly rate. Open a turf and select
-            “Available slots” to see one-hour sessions in Dhaka time. Choose a
-            date and time to preview the total.
+            “Available slots” to see slot durations in Dhaka time. Choose a date
+            and time to preview the total.
           </p>
         </details>
         <details>
@@ -38,9 +38,9 @@ export default function AboutFaq() {
             <Plus aria-hidden />
           </summary>
           <p>
-            PlaySlot is currently a demo. You can try the booking flow with
-            sample venues and schedules. Previewing a slot does not reserve a
-            pitch or charge you.
+            Sign in as a player and hold a future slot. Complete payment within
+            the hold window. Your booking is confirmed automatically once
+            payment is verified.
           </p>
         </details>
         <details>
@@ -50,8 +50,8 @@ export default function AboutFaq() {
           </summary>
           <p>
             Go to <Link href="/signup">Create account</Link> and select Turf
-            Owner. You can preview registration while we prepare to accept live
-            listings.
+            Owner. Add your turf in the owner dashboard and submit it for
+            approval.
           </p>
         </details>
       </div>

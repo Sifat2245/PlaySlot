@@ -39,8 +39,8 @@ export default function ActiveHold({ booking, release, busy, expire }: Props) {
 
   return (
     <section className={styles.panel}>
-      <h2 id="slot-title">Slot held</h2>
-      <p className="text-sm text-slate-600">#{booking.id} · Pending · Unpaid</p>
+      <h2 id="slot-title">Slot on hold</h2>
+      <p className="text-sm text-slate-600">#{booking.id} · Awaiting payment</p>
       <div className={styles.summary}>
         <Clock3 size={17} />
         {date} · {formatSlotRange(time, booking.duration)}
@@ -57,8 +57,8 @@ export default function ActiveHold({ booking, release, busy, expire }: Props) {
         </strong>
       </div>
       <p className="mb-5 text-sm text-slate-600">
-        Complete payment before the timer ends. The owner reviews your booking
-        after payment.
+        Pay before the timer ends. Your booking is confirmed automatically once
+        payment is verified.
       </p>
       <button
         type="button"

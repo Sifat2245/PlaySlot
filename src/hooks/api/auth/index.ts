@@ -27,23 +27,20 @@ export function useSession(initialData?: AuthUser) {
   });
 }
 
+function useSignInSuccess() {
+  const client = useQueryClient();
+  return (user: AuthUser) => {
+    client.clear();
+    window.location.replace(dashboardHome[user.role]);
+  };
+}
+
 export function useRegister() {
-  return useMutation({
-    mutationFn: register,
-    onSuccess: () => window.location.replace("/login?registered=1"),
-  });
+  return useMutation({ mutationFn: register, onSuccess: useSignInSuccess() });
 }
 
 export function useLogin() {
-  const client = useQueryClient();
-
-  return useMutation({
-    mutationFn: login,
-    onSuccess(user) {
-      client.clear();
-      window.location.replace(dashboardHome[user.role]);
-    },
-  });
+  return useMutation({ mutationFn: login, onSuccess: useSignInSuccess() });
 }
 
 export function useUpdateProfile() {

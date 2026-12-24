@@ -10,7 +10,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useProfile } from "../../components/dashboard-shell";
-import { usePlayer } from "../../components/use-player";
+import { usePlayerOverview } from "@/hooks/api/player/overview";
 import { Badge, Venue, LoadState } from "../../components/common";
 import SummaryCards from "../../components/summary-cards";
 import BookingDialog from "../bookings/components/booking-dialog";
@@ -20,7 +20,7 @@ import { displayDate, slotTime, money } from "@/lib/player";
 
 export default function Overview() {
   const { profile } = useProfile();
-  const { data, isError, refetch } = usePlayer("overview");
+  const { data, isError, refetch } = usePlayerOverview();
   const [selected, select] = useState<PlayerBooking | null>(null);
 
   if (!data) return <LoadState failed={isError} retry={refetch} />;
@@ -42,7 +42,7 @@ export default function Overview() {
             { label: "Explore turfs", href: "/turfs", icon: Map },
             {
               label: "Book again",
-              href: summary.lastPlayed
+              href: summary.lastPlayed?.slug
                 ? "/turfs/" + summary.lastPlayed.slug + "#slots"
                 : "/turfs",
               icon: RotateCcw,
@@ -68,7 +68,10 @@ export default function Overview() {
             View all <ArrowRight size={16} />
           </Link>
         </div>
-        <table className="dash-table recent">
+        {!items.length && (
+          <p className="dash-empty">You haven’t booked a turf yet.</p>
+        )}
+        <table hidden={!items.length} className="dash-table recent">
           <thead>
             <tr>
               {["Turf name", "Date", "Time", "Amount", "Status", ""].map(

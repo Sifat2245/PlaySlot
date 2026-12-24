@@ -72,13 +72,7 @@ export default function Schedule({
     );
   }
 
-  const legend = [
-    "Available",
-    "Reserved",
-    "Pending approval",
-    "Booked",
-    "Blocked",
-  ];
+  const legend = ["Available", "On hold", "Booked", "Blocked"];
 
   return (
     <>

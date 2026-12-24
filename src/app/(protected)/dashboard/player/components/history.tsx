@@ -4,8 +4,15 @@ import { useState } from "react";
 import { Search, X, Eye } from "lucide-react";
 import Pagination from "@/components/pagination";
 import type { ListFilters, PlayerBooking, BookingAction } from "@/types/player";
-import { money, displayDate, slotTime, hasReceipt } from "@/lib/player";
-import { usePlayer } from "../../components/use-player";
+import {
+  bookingLabel,
+  money,
+  displayDate,
+  slotTime,
+  hasReceipt,
+} from "@/lib/player";
+import { usePlayerBookings } from "@/hooks/api/player/bookings";
+import { usePlayerPayments } from "@/hooks/api/player/payments";
 import SummaryCards from "../../components/summary-cards";
 import { Badge, Venue, Receipt, LoadState } from "../../components/common";
 import BookingMenu from "../bookings/components/booking-menu";
@@ -21,14 +28,7 @@ const defaults: ListFilters = {
   page: 1,
 };
 
-const tabs = [
-  "All bookings",
-  "Upcoming",
-  "Pending",
-  "Completed",
-  "Cancelled",
-  "Rejected",
-];
+const tabs = ["All bookings", "Upcoming", "Pending", "Completed", "Cancelled"];
 
 const columns = {
   bookings: [
@@ -63,11 +63,13 @@ export default function History({ view }: { view: "bookings" | "payments" }) {
     initial?: BookingAction;
   } | null>(null);
 
-  const { data, isError, refetch } = usePlayer(view, filters);
+  const bookings = usePlayerBookings(filters, !payments);
+  const transactions = usePlayerPayments(filters, payments);
+  const { data, isError, refetch } = payments ? transactions : bookings;
 
   const statuses = payments
-    ? ["Paid", "Failed", "Refund pending", "Refunded"]
-    : ["Upcoming", "Approved", "Pending", "Completed", "Cancelled", "Rejected"];
+    ? ["Paid", "Refund pending", "Refunded"]
+    : ["Upcoming", "Approved", "Pending", "Completed", "Cancelled"];
 
   const search = payments
     ? "Search by transaction ID"
@@ -86,10 +88,12 @@ export default function History({ view }: { view: "bookings" | "payments" }) {
         <p>
           {payments
             ? "Review charges, receipts and refunds."
-            : "Manage your games and booking requests."}
+            : "Manage your games and payment holds."}
         </p>
       </div>
-      {payments && data && <SummaryCards summary={data.summary} payments />}
+      {payments && data?.summary && (
+        <SummaryCards summary={data.summary} payments />
+      )}
       <section className="dash-box history">
         {!payments && (
           <div role="group" aria-label="Booking tabs" className="history-tabs">
@@ -101,7 +105,7 @@ export default function History({ view }: { view: "bookings" | "payments" }) {
                 }
                 onClick={() => filter({ status: i === 0 ? "" : label })}
               >
-                {label}
+                {bookingLabel(label)}
               </button>
             ))}
           </div>
@@ -127,7 +131,9 @@ export default function History({ view }: { view: "bookings" | "payments" }) {
             >
               <option value="">All statuses</option>
               {statuses.map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>
+                  {bookingLabel(s)}
+                </option>
               ))}
             </select>
           </label>

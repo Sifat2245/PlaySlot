@@ -11,11 +11,16 @@ import { money } from "@/lib/player";
 
 export default function SummaryCards({
   summary: s,
-  payments = false,
-}: {
-  summary: PlayerSummary;
-  payments?: boolean;
-}) {
+  payments,
+}:
+  | {
+      summary: PlayerSummary;
+      payments?: false;
+    }
+  | {
+      summary: Pick<PlayerSummary, "spent" | "successful" | "refunded">;
+      payments: true;
+    }) {
   const spent = { label: "Total spent", value: money(s.spent), icon: Wallet };
 
   const cards = payments

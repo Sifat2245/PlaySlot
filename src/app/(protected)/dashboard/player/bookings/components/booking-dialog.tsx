@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useReleaseHold } from "@/hooks/api/player/bookings";
+import { useCheckout } from "@/hooks/api/player/payments";
+import { authError } from "@/services/auth.service";
 import Image from "next/image";
 import { CircleCheck, MapPin } from "lucide-react";
 import {
   displayDate,
   slotTime,
-  canCancel,
-  canPay,
+  isActiveHold,
   canRebook,
   hasReceipt,
   money,
@@ -25,35 +26,21 @@ export default function BookingDialog({
   initial?: BookingAction;
 }) {
   const [action, setAction] = useState(initial);
-  const client = useQueryClient();
-
-  const change = useMutation({
-    mutationFn: async (kind: BookingAction) => {
-      const res = await fetch("/api/player", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: b.id, action: kind }),
-      });
-
-      if (!res.ok)
-        throw Error("Couldn’t update this booking. Close and retry.");
-    },
-    onSuccess: () => client.invalidateQueries({ queryKey: ["player"] }),
-  });
+  const cancel = useReleaseHold();
+  const checkout = useCheckout();
+  const change = action === "pay" ? checkout : cancel;
 
   const title =
     action === "cancel"
-      ? "Cancel booking"
+      ? "Release hold"
       : action === "pay"
-        ? "Payment preview"
+        ? "Review payment"
         : "Booking details";
-
-  const paid = b.payment === "Paid";
 
   return (
     <Modal title={title} close={close}>
       <div className="dialog-venue">
-        <Image width={105} height={80} src={b.image} alt="" />
+        <Image unoptimized width={105} height={80} src={b.image} alt="" />
         <div>
           <span>
             #{b.id} · {b.sport}
@@ -68,11 +55,7 @@ export default function BookingDialog({
       {change.isSuccess ? (
         <div className="dash-notice" role="status">
           <CircleCheck size={18} />
-          {action === "pay"
-            ? "Demo payment recorded. Awaiting owner approval."
-            : paid
-              ? "Booking cancelled. Your demo refund is pending."
-              : "Booking cancelled."}
+          {action === "pay" ? "Opening Stripe Checkout…" : "Hold released."}
         </div>
       ) : (
         <>
@@ -123,12 +106,10 @@ export default function BookingDialog({
             <>
               <p className="dialog-note">
                 {action === "pay"
-                  ? "This simulates a payment. No money will be charged."
-                  : paid
-                    ? "Cancel this booking and request a full demo refund?"
-                    : "Cancel this booking? You’ll need to book again to play."}
+                  ? "Continue to Stripe to pay securely."
+                  : "Release this hold? Other players will be able to book the slot."}
               </p>
-              {change.isError && <p role="alert">{change.error.message}</p>}
+              {change.isError && <p role="alert">{authError(change.error)}</p>}
               <div className="dash-actions">
                 <button
                   className="dash-button secondary"
@@ -145,13 +126,13 @@ export default function BookingDialog({
                     action === "cancel" ? "dash-button danger" : "dash-button"
                   }
                   disabled={change.isPending}
-                  onClick={() => change.mutate(action)}
+                  onClick={() => change.mutate(b.id)}
                 >
                   {change.isPending
                     ? "Updating…"
                     : action === "pay"
-                      ? "Confirm demo payment"
-                      : "Confirm cancellation"}
+                      ? "Continue to Stripe"
+                      : "Confirm release"}
                 </button>
               </div>
             </>
@@ -159,14 +140,14 @@ export default function BookingDialog({
             <>
               <div className="owner-line">
                 <b>Turf owner · {b.owner.name}</b>
-                <a href={"tel:" + b.owner.phone.replaceAll(" ", "")}>
-                  {b.owner.phone}
-                </a>
-                <a href={"mailto:" + b.owner.email}>{b.owner.email}</a>
-                <span>Sample contact details</span>
+                {b.owner.phone && (
+                  <a href={"tel:" + b.owner.phone.replaceAll(" ", "")}>
+                    {b.owner.phone}
+                  </a>
+                )}
               </div>
               <div className="dash-actions">
-                {canPay(b) && (
+                {isActiveHold(b) && (
                   <button
                     className="dash-button"
                     onClick={() => setAction("pay")}
@@ -184,12 +165,12 @@ export default function BookingDialog({
                 )}
                 <Directions b={b} />
                 {hasReceipt(b) && <Receipt b={b} />}
-                {canCancel(b) && (
+                {isActiveHold(b) && (
                   <button
                     className="dash-button danger"
                     onClick={() => setAction("cancel")}
                   >
-                    Cancel booking
+                    Release hold
                   </button>
                 )}
               </div>

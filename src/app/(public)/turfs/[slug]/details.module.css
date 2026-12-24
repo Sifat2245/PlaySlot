@@ -155,7 +155,8 @@
   cursor: pointer;
 }
 .legend {
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 10px 16px;
   margin-top: 22px;
   color: #465468;
   font-size: 13px;
@@ -169,6 +170,10 @@
 }
 .legend span:nth-child(2) i {
   background: var(--color-lime-brand);
+}
+.legend span:nth-child(3) i {
+  background: #fff5cc;
+  border-color: #e2ad36;
 }
 .legend span:last-child i {
   background: #ebedf0;
@@ -240,6 +245,15 @@
   background: #f0f2f4;
   color: #637080;
   border-color: #e4e8ea;
+}
+.slots label[data-held="true"] {
+  background: #fff9e7;
+  color: #734800;
+  border-color: #e2ad36;
+}
+.slots label[data-held="true"] span {
+  color: #694100;
+  background: #ffe39b;
 }
 .slots input:disabled,
 .panel button:disabled {

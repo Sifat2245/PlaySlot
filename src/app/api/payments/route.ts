@@ -1,3 +1,4 @@
+import type { PlayerBooking } from "@/types/player";
 import type { NextRequest } from "next/server";
 import axiosSecure from "@/hooks/axiosSecure";
 import type { Report } from "@/types/admin";
@@ -11,6 +12,20 @@ export async function GET(request: NextRequest) {
   const token = request.cookies.get("playslot_session")?.value;
 
   if (!token) return new Response(null, { status: 401 });
+  const headers = { Cookie: "playslot_session=" + encodeURIComponent(token) };
+
+  if (scope === "player" && transaction) {
+    const payment = await axiosSecure
+      .get<{ data: PlayerBooking }>(
+        "/player/payments/" + encodeURIComponent(transaction) + "/receipt",
+        { headers, validateStatus: () => true },
+      )
+      .catch(() => null);
+    if (payment?.status !== 200)
+      return new Response(null, { status: payment?.status ?? 502 });
+    return receipt(payment.data.data);
+  }
+
   if (
     (scope !== "owner" && scope !== "admin") ||
     (!transaction && params.get("export") !== "csv")
@@ -19,7 +34,7 @@ export async function GET(request: NextRequest) {
 
   const response = await axiosSecure
     .get<{ data: Report }>("/" + scope + "/payments", {
-      headers: { Cookie: "playslot_session=" + encodeURIComponent(token) },
+      headers,
       params: transaction
         ? { q: transaction, export: "csv" }
         : Object.fromEntries(params),

@@ -7,11 +7,11 @@ export type PaymentStatus =
 export type PlayerBooking = {
   id: string;
   venue: string;
-  slug: string;
+  slug: string | null;
   image: string;
   sport: string;
   address: string;
-  owner: { name: string; phone: string; email: string };
+  owner: { name: string; phone: string };
   date: string;
   start: string;
   duration: number;
@@ -19,8 +19,7 @@ export type PlayerBooking = {
   status: BookingStatus;
   payment: PaymentStatus;
   reason?: string;
-  createdAt?: string;
-  updated?: string;
+  expiresAt?: string | null;
   transactionId: string;
   paymentDate: string;
   method: string;
@@ -48,14 +47,13 @@ export type ListFilters = {
 
 export type PlayerResponse = {
   items: PlayerBooking[];
-  summary: PlayerSummary;
+  summary?: Pick<PlayerSummary, "successful" | "spent" | "refunded">;
   page: number;
   pages: number;
   total: number;
   limit: number;
 };
 
-export type PlayerView = "overview" | "bookings" | "payments";
 export type BookingAction = "cancel" | "pay";
 
 export type PlayerProfile = {

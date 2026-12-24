@@ -28,8 +28,7 @@ export default function BlockForm({ turf, keys, day, close, done }: Props) {
         {keys.length} {keys.length === 1 ? "slot" : "slots"}
       </p>
       <p className="dash-help">
-        Existing bookings, payment reservations and pending approvals are
-        protected.
+        Existing bookings and payment holds are protected.
       </p>
       <form
         className="dash-form"

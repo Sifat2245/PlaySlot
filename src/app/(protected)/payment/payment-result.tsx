@@ -2,8 +2,60 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import {
+  Check,
+  Clock3,
+  Download,
+  ArrowUpRight,
+  AlertCircle,
+} from "lucide-react";
 import { usePaymentStatus } from "@/hooks/api/player/payments";
 import { authError } from "@/services/auth.service";
+import { money, receiptUrl, displayDate, slotTime } from "@/lib/player";
+import type { PaymentResult as Result } from "@/types/player/payment";
+import styles from "./payment.module.css";
+
+function MatchDetails({ booking: b }: { booking: Result }) {
+  const [date, time] = b.key.split("T");
+  return (
+    <dl className={styles.details}>
+      {Object.entries({
+        Turf: b.venue,
+        "Match date": displayDate(date),
+        "Time in Dhaka": slotTime(time, b.duration),
+        "Booking ID": "#" + b.id,
+        [b.payment === "PAID" ? "Amount paid" : "Booking amount"]: money(
+          b.amount,
+        ),
+      }).map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function resultCopy(b: Result, cancelled: boolean) {
+  if (b.payment === "REFUNDED")
+    return ["Payment refunded", "The refund has been confirmed."];
+  if (b.payment === "REFUND_PENDING")
+    return ["Refund pending", "Your payment is awaiting refund review."];
+  if (b.payment === "PAID")
+    return [
+      "Payment successful",
+      b.status === "APPROVED"
+        ? "Your slot is confirmed. You can find your game and receipt in My bookings."
+        : "Booking status " + b.status.toLowerCase() + ".",
+    ];
+  if (b.status === "CANCELLED")
+    return ["Booking cancelled", "Your slot has been released."];
+  return [
+    cancelled ? "Checkout cancelled" : "Payment pending",
+    "Payment hasn’t been confirmed. You can resume checkout while your hold is active.",
+  ];
+}
 
 export default function PaymentResult({
   cancelled = false,
@@ -12,75 +64,58 @@ export default function PaymentResult({
 }) {
   const id = useSearchParams().get("booking") ?? "";
   const result = usePaymentStatus(id);
-  const booking = result.data;
-  const paid = booking?.payment === "PAID";
-  const closed = booking?.status === "CANCELLED";
-
+  const b = result.data;
+  const paid = b?.payment === "PAID";
+  const retry = b?.payment === "UNPAID" && b.status === "PENDING";
+  const Icon = paid ? Check : result.isFetching || retry ? Clock3 : AlertCircle;
+  const [title, message] = b
+    ? resultCopy(b, cancelled)
+    : result.isFetching
+      ? ["Checking payment", "Please wait while we verify your payment."]
+      : [
+          "Payment unavailable",
+          result.error
+            ? authError(result.error)
+            : "Missing or invalid booking reference.",
+        ];
   return (
-    <main className="min-h-screen grid place-items-center bg-navy p-5">
-      <section
-        className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl text-navy"
-        aria-live="polite"
-      >
-        <p className="text-sm font-semibold uppercase tracking-wider">
-          PlaySlot · Checkout
-        </p>
-        <h1 className="my-4 font-heading text-4xl">
-          {paid
-            ? "Payment received"
-            : closed
-              ? "Booking cancelled"
-              : booking && cancelled
-                ? "Checkout cancelled"
-                : booking
-                  ? "Payment pending"
-                  : result.isFetching
-                    ? "Checking payment…"
-                    : "Payment unavailable"}
-        </h1>
-        {booking ? (
-          <>
-            <p className="font-semibold">
-              {booking.venue} · ৳{booking.amount.toLocaleString("en-US")}
-            </p>
-            <p className="text-sm my-2">
-              {booking.key.replace("T", " ")} Dhaka · #{booking.id}
-            </p>
-            <p>
-              {paid
-                ? booking.status === "PENDING"
-                  ? "Your booking is awaiting owner approval."
-                  : "Booking status " + booking.status
-                : booking.payment === "REFUND_PENDING"
-                  ? "Your payment needs a refund."
-                  : closed
-                    ? "This slot is no longer held."
-                    : "Payment has not been confirmed. Return to your turf to resume or release an active hold."}
-            </p>
-            <Link
-              className="block text-center mt-6 p-3 rounded-lg bg-lime-brand font-semibold"
-              href={"/turfs/" + booking.turf.slug + (paid ? "" : "#slots")}
-            >
-              Return to turf
-            </Link>
-          </>
-        ) : result.error ? (
-          <p role="alert">{authError(result.error)}</p>
-        ) : (
-          !result.isFetching && <p>Missing or invalid booking reference.</p>
-        )}
-        {!paid && !closed && result.isEnabled && (
-          <button
-            disabled={result.isFetching}
-            className="underline mt-4"
-            onClick={() => result.refetch()}
+    <main className={styles.page}>
+      <section className={styles.ticket} aria-live="polite">
+        <div className={styles.header}>
+          <Link href="/">PlaySlot</Link>
+          <span className={styles.icon}>
+            <Icon size={34} strokeWidth={2.5} />
+          </span>
+          <h1>{title}</h1>
+          <p>{message}</p>
+        </div>
+        {b && <MatchDetails booking={b} />}
+        <div className={styles.actions}>
+          <Link
+            href={
+              retry
+                ? "/turfs/" + b.turf.slug + "#slots"
+                : "/dashboard/player/bookings"
+            }
           >
-            Check payment again
-          </button>
-        )}
-        <Link className="block mt-4 text-sm underline" href="/dashboard/player">
-          Player dashboard
-        </Link>
+            {retry ? "Return to turf" : "My bookings"}{" "}
+            <ArrowUpRight size={18} />
+          </Link>
+          {b?.paymentIntentId && (
+            <a download href={receiptUrl({ transactionId: b.paymentIntentId })}>
+              <Download size={17} />
+              PDF receipt
+            </a>
+          )}
+          {(retry || result.error) && (
+            <button
+              disabled={result.isFetching}
+              onClick={() => result.refetch()}
+            >
+              Check again
+            </button>
+          )}
+        </div>
       </section>
     </main>
   );

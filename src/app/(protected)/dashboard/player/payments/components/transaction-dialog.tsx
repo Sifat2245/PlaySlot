@@ -50,7 +50,7 @@ export default function TransactionDialog({
           <p>
             {b.payment === "Refunded"
               ? money(b.amount) + " returned to " + b.method + "."
-              : "Your full refund has been requested and is being processed."}
+              : "Your refund is pending review."}
           </p>
           <ol>
             <li>Requested</li>

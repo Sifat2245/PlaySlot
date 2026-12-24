@@ -2,16 +2,13 @@ import { useState } from "react";
 import type { RequestRow } from "@/types/owner";
 import type { useUpdateBooking } from "@/hooks/api/owner/bookings";
 import { money } from "@/lib/player";
-import { paidRequest } from "@/lib/owner/time";
 
 export default function BookingActions({
   booking: b,
   action,
-  reject,
 }: {
   booking: RequestRow;
   action: ReturnType<typeof useUpdateBooking>;
-  reject: () => void;
 }) {
   const [confirmPayment, setConfirmPayment] = useState(false);
   const [cash, setCash] = useState(false);
@@ -59,24 +56,6 @@ export default function BookingActions({
 
   return (
     <div className="dash-actions">
-      {paidRequest(b) && (
-        <>
-          <button
-            className="dash-button"
-            disabled={action.isPending}
-            onClick={() => action.mutate({ action: "approve", id: b.id })}
-          >
-            Approve booking
-          </button>
-          <button
-            className="dash-button danger"
-            disabled={action.isPending}
-            onClick={() => reject()}
-          >
-            Reject
-          </button>
-        </>
-      )}
       {canRecord && (
         <button className="dash-button" onClick={() => setConfirmPayment(true)}>
           Record payment

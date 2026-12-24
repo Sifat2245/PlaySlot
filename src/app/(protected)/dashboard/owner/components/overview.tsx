@@ -11,7 +11,7 @@ import Metrics from "./metrics";
 import Revenue from "./revenue";
 import Breakdown from "./breakdown";
 import Schedule from "./schedule";
-import Requests from "./requests";
+import RecentBookings from "./recent-bookings";
 
 export default function Overview() {
   const { today } = useOwner();
@@ -56,13 +56,13 @@ export default function Overview() {
         </section>
         <section className="dash-box">
           <div className="dash-section-head">
-            <h2>Recent requests</h2>
+            <h2>Recent bookings</h2>
             <Link href="/dashboard/owner/bookings">
               <CalendarDays size={16} />
               View bookings
             </Link>
           </div>
-          <Requests />
+          <RecentBookings />
         </section>
       </div>
     </>

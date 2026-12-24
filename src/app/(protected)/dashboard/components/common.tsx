@@ -1,12 +1,12 @@
 import Image from "next/image";
 import type { PlayerBooking } from "@/types/player";
 import { Download, Navigation } from "lucide-react";
-import { directions, receiptUrl } from "@/lib/player";
+import { bookingLabel, directions, receiptUrl } from "@/lib/player";
 
 export function Badge({ value }: { value: string }) {
   return (
     <span className="dash-badge" data-status={value}>
-      {value}
+      {bookingLabel(value)}
     </span>
   );
 }
@@ -14,7 +14,7 @@ export function Badge({ value }: { value: string }) {
 export function Venue({ b }: { b: PlayerBooking }) {
   return (
     <span className="row-venue">
-      <Image src={b.image} width={48} height={40} alt="" />
+      <Image unoptimized src={b.image} width={48} height={40} alt="" />
       <span>{b.venue}</span>
     </span>
   );
