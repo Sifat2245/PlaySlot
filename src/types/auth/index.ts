@@ -19,7 +19,15 @@ export type FieldProps = {
   hint?: string;
 };
 
+export type GoogleRolePrompt = { requiresRole: true; email: string };
+
+export type GoogleLoginValues = {
+  credential: string;
+  role?: SignupValues["role"];
+};
+
 export type AuthUser = {
+  provider: "GOOGLE" | "EMAIL";
   id: string;
   name: string;
   email: string;
@@ -60,6 +68,7 @@ export type ChangePasswordValues = {
 };
 
 export type DeleteAccountValues = {
-  currentPassword: string;
+  currentPassword?: string;
+  credential?: string;
   confirmDelete: boolean;
 };

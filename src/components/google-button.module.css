@@ -1,0 +1,24 @@
+.frame {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 0 0 1px #d4dce4;
+  transition: box-shadow 0.2s;
+}
+
+/* Scale the entire 40px Google control, including its clickable area. */
+.host {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(100% / 1.3);
+  transform: scale(1.3);
+  transform-origin: top left;
+}
+
+.frame:hover,
+.frame:focus-within {
+  box-shadow: 0 0 0 1px var(--color-olive), 0 0 0 4px rgb(164 218 1 / 15%);
+}

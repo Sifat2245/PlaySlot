@@ -1,3 +1,4 @@
+import GoogleSignIn from "../components/google-sign-in";
 import { Suspense } from "react";
 import AuthLink from "../components/auth-link";
 import LoginForm from "./components/login-form";
@@ -18,15 +19,16 @@ async function Form({ searchParams }: PageProps<"/login">) {
 
 export default function Page(props: PageProps<"/login">) {
   return (
-    <>
-      <h1>Welcome back</h1>
-      <p>Log in to book a turf and manage your matches.</p>
+    <GoogleSignIn
+      title="Welcome back"
+      description="Log in to book a turf and manage your matches."
+    >
       <Suspense fallback={<p>Loading…</p>}>
         <Form {...props} />
       </Suspense>
       <p>
         New to PlaySlot? <AuthLink href="/signup">Create an account</AuthLink>
       </p>
-    </>
+    </GoogleSignIn>
   );
 }

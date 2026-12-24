@@ -1,17 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import { afterLogin } from "@/lib/auth-redirect";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  authError,
   changePassword,
   deleteAccount,
   getMe,
   login,
+  googleLogin,
   logout,
   register,
   updateProfile,
 } from "@/services/auth.service";
-import type { AuthUser } from "@/types/auth";
+import type { AuthUser, SignupValues } from "@/types/auth";
 
 const sessionKey = ["auth", "me"] as const;
 
@@ -49,6 +52,45 @@ export function useRegister() {
 
 export function useLogin() {
   return useMutation({ mutationFn: login, onSuccess: useSignInSuccess() });
+}
+
+export function useGoogleLogin() {
+  const signedIn = useSignInSuccess();
+  const [pending, setPending] = useState<{
+    email: string;
+    credential: string;
+  }>();
+  const login = useMutation({
+    mutationFn: googleLogin,
+    gcTime: 0,
+    onSuccess(result, { credential }) {
+      if ("requiresRole" in result)
+        setPending({ email: result.email, credential });
+      else signedIn(result);
+    },
+  });
+
+  const error = login.error ? authError(login.error) : undefined;
+
+  function reset() {
+    login.reset();
+    setPending(undefined);
+  }
+
+  return {
+    isPending: login.isPending,
+    error,
+    reset,
+    signIn: (credential: string) => login.mutate({ credential }),
+    rolePicker: pending && {
+      email: pending.email,
+      busy: login.isPending,
+      error,
+      onConfirm: (role: SignupValues["role"]) =>
+        login.mutate({ credential: pending.credential, role }),
+      onCancel: reset,
+    },
+  };
 }
 
 export function useUpdateProfile() {

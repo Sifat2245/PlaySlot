@@ -5,6 +5,9 @@ import type {
   ChangePasswordValues,
   DeleteAccountValues,
   LoginValues,
+  GoogleLoginValues,
+  GoogleRolePrompt,
+  AuthUser,
   ProfileUpdate,
   SignupValues,
 } from "@/types/auth";
@@ -21,6 +24,13 @@ export async function register(values: SignupValues) {
 export async function login(values: LoginValues) {
   const { data } = await axiosSecure.post<AuthResponse>("/auth/login", values);
 
+  return data.data;
+}
+
+export async function googleLogin(values: GoogleLoginValues) {
+  const { data } = await axiosSecure.post<{
+    data: AuthUser | GoogleRolePrompt;
+  }>("/auth/google", values);
   return data.data;
 }
 

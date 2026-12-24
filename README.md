@@ -35,6 +35,14 @@ Search by name or area, filter by available time, price, team size, surface and 
 3. Pay through Stripe Checkout. The API confirms the booking automatically after verifying an on-time payment.
 4. Open **My bookings** for game details or **Payments** for the receipt.
 
+## Google sign-in
+
+Create a Web application client in [Google Cloud](https://console.cloud.google.com/auth/clients). Add `http://localhost:3000` and `https://playslot.sifatbuilds.dev` to **Authorized JavaScript origins**. Add any other frontend origin you actually use, including its port. Set the same Web client ID in `GOOGLE_CLIENT_ID` on the API and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` on the frontend before building. Restart local servers after editing environment files.
+
+The [Google Identity Services button](https://developers.google.com/identity/gsi/web/guides/display-button) returns an ID token in the browser. The frontend posts it as `credential` to `POST /api/v1/auth/google`. Express [verifies the ID token](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) and verified email, identifies the account by Google's subject ID and checks for an existing account. This popup flow needs no client secret or redirect URI.
+
+On first Google sign-in, the API returns `requiresRole: true` and the verified email. Choosing Player or Turf Owner resubmits the credential with `role` set to `player` or `owner`. The server verifies the credential again before creating the account and session. Returning users retain their stored role. Existing password accounts must use their original sign-in method. Account deletion requires verification with the same Google account.
+
 ## Stack and design
 
 Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui, React Hook Form, Axios and TanStack Query.

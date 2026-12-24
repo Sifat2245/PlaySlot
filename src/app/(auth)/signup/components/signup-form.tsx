@@ -29,7 +29,7 @@ export default function SignupForm() {
     register,
     handleSubmit,
     formState: { errors, isReady },
-  } = useForm<SignupValues>();
+  } = useForm<SignupValues>({ defaultValues: { role: "player" } });
 
   return (
     <form

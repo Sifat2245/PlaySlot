@@ -1,3 +1,4 @@
+import GoogleButton from "@/components/google-button";
 import { Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useDeleteAccount } from "@/hooks/api/auth";
@@ -9,7 +10,13 @@ import Modal from "../../components/modal";
 export default function DeleteAccountDialog({ close }: { close: () => void }) {
   const { profile } = useProfile();
   const remove = useDeleteAccount();
-  const { register, handleSubmit } = useForm<DeleteAccountValues>();
+  const google = profile.provider === "Google";
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { isValid },
+  } = useForm<DeleteAccountValues>({ mode: "onChange" });
 
   return (
     <Modal title="Delete account?" close={close}>
@@ -23,19 +30,38 @@ export default function DeleteAccountDialog({ close }: { close: () => void }) {
           <strong className="break-all">{profile.email}</strong>, including your
           profile and uploaded images. You’ll be signed out on all devices.
         </p>
-        <label>
-          Current password
-          <input
-            type="password"
-            required
-            maxLength={128}
-            autoComplete="current-password"
-            {...register("currentPassword")}
-          />
-        </label>
+        {google ? (
+          <>
+            <p>Verify your Google account before deleting your profile.</p>
+            <input
+              type="hidden"
+              {...register("credential", { required: true })}
+            />
+            <GoogleButton
+              onCredential={(credential) =>
+                setValue("credential", credential, { shouldValidate: true })
+              }
+            />
+          </>
+        ) : (
+          <label>
+            Current password
+            <input
+              type="password"
+              required
+              maxLength={128}
+              autoComplete="current-password"
+              {...register("currentPassword")}
+            />
+          </label>
+        )}
         <label className="delete-confirm">
-          <input type="checkbox" required {...register("confirmDelete")} />I
-          understand this cannot be undone.
+          <input
+            type="checkbox"
+            required
+            {...register("confirmDelete", { required: true })}
+          />
+          I understand this cannot be undone.
         </label>
         {remove.error && <p role="alert">{authError(remove.error)}</p>}
         <div className="dash-actions">
@@ -50,7 +76,7 @@ export default function DeleteAccountDialog({ close }: { close: () => void }) {
           <button
             className="dash-button danger"
             type="submit"
-            disabled={remove.isPending}
+            disabled={remove.isPending || (google && !isValid)}
           >
             <Trash2 size={16} />
             {remove.isPending ? "Deleting…" : "Delete permanently"}

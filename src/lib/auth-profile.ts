@@ -17,7 +17,7 @@ export function authProfile(user: AuthUser): PlayerProfile {
     business: user.business ?? "",
     businessPhone: user.businessPhone ?? "",
     businessAddress: user.businessAddress ?? "",
-    provider: "Email",
+    provider: user.provider === "GOOGLE" ? "Google" : "Email",
     memberSince: user.createdAt.slice(0, 10),
   };
 }
