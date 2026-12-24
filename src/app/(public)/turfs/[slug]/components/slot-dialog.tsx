@@ -4,7 +4,7 @@ import { usePublicTurf } from "@/hooks/api/public/turfs";
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, X } from "lucide-react";
 import type { TurfProps } from "@/types/turfs";
-import SlotPicker from "./slot-picker";
+import PlayerBooking from "./player-booking";
 import styles from "../details.module.css";
 import action from "@/components/ui/action.module.css";
 
@@ -61,8 +61,8 @@ export default function SlotDialog({ turf }: TurfProps) {
           </p>
         ) : availability.data === null ? (
           <p className="p-5">This turf is no longer available.</p>
-        ) : availability.data ? (
-          <SlotPicker turf={availability.data} />
+        ) : availability.data && open ? (
+          <PlayerBooking turf={availability.data} />
         ) : (
           <p className="p-5" role="status">
             Loading slots…

@@ -65,7 +65,9 @@ export async function receipt(
   page.drawText(
     demo
       ? "Demo receipt. No real payment was processed."
-      : "Offline payment recorded by the turf owner.",
+      : b.method === "Stripe"
+        ? "Payment verified through Stripe."
+        : "Offline payment recorded by the turf owner.",
     {
       x: 36,
       y: 42,

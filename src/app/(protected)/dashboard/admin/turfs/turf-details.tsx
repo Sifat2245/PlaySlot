@@ -78,9 +78,18 @@ export default function TurfDetails({
         className="w-full h-40 object-cover rounded-xl"
       />
       <p className="dash-help">{t.description}</p>
+      {t.suspended && t.confirmedBookings > 0 && (
+        <Link
+          className="block my-3 text-amber-800 underline"
+          href={"/dashboard/admin/bookings?status=Approved&turf=" + t.id}
+        >
+          Review confirmed bookings ({t.confirmedBookings})
+        </Link>
+      )}
       <Facts
         items={{
           Status: <Badge value={t.status} />,
+          "Confirmed bookings": t.confirmedBookings,
           Owner: t.owner.name,
           Email: t.owner.email,
           Phone: t.owner.phone || "—",

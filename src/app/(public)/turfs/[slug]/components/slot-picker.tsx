@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { ArrowRight, CalendarDays, Check, Clock3 } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3 } from "lucide-react";
 import {
   formatSlotRange,
   slotPrice,
@@ -12,7 +12,16 @@ import {
 import type { TurfProps } from "@/types/turfs";
 import styles from "../details.module.css";
 
-export default function SlotPicker({ turf }: TurfProps) {
+import type { AuthUser } from "@/types/auth";
+import type { useBookingHold } from "@/hooks/api/player/bookings";
+import { authError } from "@/services/auth.service";
+
+type Props = TurfProps & {
+  user: AuthUser | null | undefined;
+  create: ReturnType<typeof useBookingHold>["create"];
+};
+
+export default function SlotPicker({ turf, user, create }: Props) {
   const clock = useSyncExternalStore(
     subscribeToClock,
     getDhakaDateTime,
@@ -21,7 +30,6 @@ export default function SlotPicker({ turf }: TurfProps) {
 
   const [chosenDate, setDate] = useState("");
   const [selected, setSelected] = useState("");
-  const [preview, setPreview] = useState(false);
 
   const [today, currentTime] = (clock ?? "").split(" ");
   const schedule = turf.schedule ?? {};
@@ -59,7 +67,7 @@ export default function SlotPicker({ turf }: TurfProps) {
   function changeDate(value: string) {
     setDate(value);
     setSelected("");
-    setPreview(false);
+    create.reset();
   }
 
   return (
@@ -74,9 +82,19 @@ export default function SlotPicker({ turf }: TurfProps) {
         onSubmit={(e) => {
           e.preventDefault();
 
-          if (slot) setPreview(true);
+          if (!slot || user?.role !== "PLAYER" || create.isPending) return;
+          const form = new FormData(e.currentTarget);
+          create.mutate({
+            turfId: turf.id,
+            key: selected,
+            duration,
+            price: slot.price ?? slotPrice(turf.price, duration),
+            phone: String(form.get("phone")).trim(),
+          });
         }}
-        onChange={() => setPreview(false)}
+        onChange={() => {
+          if (create.isError) create.reset();
+        }}
       >
         <div className={styles.date}>
           <label htmlFor="booking-date">
@@ -87,6 +105,7 @@ export default function SlotPicker({ turf }: TurfProps) {
             name="date"
             type="date"
             required
+            disabled={create.isPending}
             min={today}
             max={turf.lastDate}
             value={date}
@@ -138,7 +157,7 @@ export default function SlotPicker({ turf }: TurfProps) {
                               name="time"
                               value={s.time}
                               checked={slot === s}
-                              disabled={disabled}
+                              disabled={disabled || create.isPending}
                               onChange={() => setSelected(date + "T" + s.time)}
                             />
                             <b>
@@ -181,38 +200,58 @@ export default function SlotPicker({ turf }: TurfProps) {
             : "Select a time slot"}{" "}
           <b>{slot ? "৳" + price : "—"}</b>
         </div>
-        {slot && (
-          <div className={styles.contact}>
-            <label>
-              Name
-              <input
-                name="name"
-                autoComplete="name"
-                required
-                placeholder="Your name"
-              />
-            </label>
-            <label>
-              Phone number
-              <input
-                name="phone"
-                type="tel"
-                autoComplete="tel"
-                required
-                placeholder="Your phone number"
-              />
-            </label>
-          </div>
+        {selected && !slot && !create.error && (
+          <p role="status" className="mb-3 text-sm text-amber-800">
+            Your selected time is no longer available. Choose another slot.
+          </p>
         )}
-        <button type="submit" disabled={!slot}>
-          Preview booking <ArrowRight size={19} />
-        </button>
-        {preview && slot && (
-          <output className="mt-4 block text-sm">
-            <Check className="inline text-olive" size={18} /> {turf.name} ·{" "}
-            {date} · {formatSlotRange(slot.time, duration)} · ৳{price}. No
-            reservation was sent.
-          </output>
+        {create.error && (
+          <p role="alert" className="mb-3 text-sm text-red-700">
+            {authError(create.error)}
+          </p>
+        )}
+        {!user ? (
+          <Link
+            className="block rounded-lg bg-lime-brand text-center p-3 font-heading"
+            href="/login"
+          >
+            Sign in to book
+          </Link>
+        ) : user.role !== "PLAYER" ? (
+          <p className="text-sm text-slate-600">
+            Sign in with a player account to book this slot.
+          </p>
+        ) : (
+          slot && (
+            <>
+              <div className={styles.contact}>
+                <label>
+                  Name
+                  <input value={user.name} readOnly />
+                </label>
+                <label>
+                  Phone number
+                  <input
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    defaultValue={user.phone ?? ""}
+                    required
+                    maxLength={25}
+                    placeholder="Your phone number"
+                  />
+                </label>
+              </div>
+              <p className="mb-3 text-sm text-slate-600">
+                Hold this slot for up to 15 minutes or until kickoff. Pay
+                securely with Stripe during your hold.
+              </p>
+              <button type="submit" disabled={create.isPending}>
+                {create.isPending ? "Holding…" : "Hold slot"}{" "}
+                <ArrowRight size={19} />
+              </button>
+            </>
+          )
         )}
         <p className="mt-3 text-center text-sm text-slate-500">
           All times are in Dhaka time.

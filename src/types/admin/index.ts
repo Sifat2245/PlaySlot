@@ -47,6 +47,7 @@ export type Court = Pick<
   | "review"
 > & {
   image: string;
+  confirmedBookings: number;
   owner: Pick<Account, "id" | "name" | "email" | "phone">;
   status: string;
 };

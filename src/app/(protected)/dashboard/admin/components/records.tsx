@@ -55,6 +55,9 @@ function cells(r: Row, view: View) {
         <Image src={r.image} width={46} height={38} alt="" unoptimized />
         <span>
           {r.name}
+          {r.suspended && r.confirmedBookings > 0 && (
+            <small>Review confirmed bookings ({r.confirmedBookings})</small>
+          )}
           {r.review && (
             <small>
               {r.review === "activation"

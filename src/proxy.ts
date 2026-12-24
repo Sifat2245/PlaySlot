@@ -13,15 +13,22 @@ export async function proxy(request: NextRequest) {
   } catch {
     if (authPage) return NextResponse.next();
 
-    return new NextResponse("Unable to verify your session. Please try again.", {
-      status: 503,
-      headers: { "Cache-Control": "no-store" },
-    });
+    return new NextResponse(
+      "Unable to verify your session. Please try again.",
+      {
+        status: 503,
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
   }
 
   if (!user && authPage) return NextResponse.next();
 
-  if (user && canVisitDashboard(user.role, pathname)) {
+  if (
+    user &&
+    (canVisitDashboard(user.role, pathname) ||
+      (user.role === "PLAYER" && pathname.startsWith("/payment/")))
+  ) {
     return NextResponse.next();
   }
 
@@ -33,5 +40,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/signup"],
+  matcher: ["/payment/:path*", "/dashboard/:path*", "/login", "/signup"],
 };
