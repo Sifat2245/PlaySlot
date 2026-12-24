@@ -4,10 +4,11 @@ export type LoginValues = { email: string; password: string };
 export type ForgotPasswordValues = Pick<LoginValues, "email">;
 export type ResetPasswordValues = { password: string; confirmPassword: string };
 
-export type SignupValues = LoginValues & ResetPasswordValues & {
-  name: string;
-  role: "player" | "owner";
-};
+export type SignupValues = LoginValues &
+  ResetPasswordValues & {
+    name: string;
+    role: "player" | "owner";
+  };
 
 export type FieldProps = {
   label: string;
@@ -50,4 +51,15 @@ export type ProfileUpdate = {
   businessPhone?: string;
   businessAddress?: string;
   logo?: string;
+};
+
+export type ChangePasswordValues = {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+};
+
+export type DeleteAccountValues = {
+  currentPassword: string;
+  confirmDelete: boolean;
 };

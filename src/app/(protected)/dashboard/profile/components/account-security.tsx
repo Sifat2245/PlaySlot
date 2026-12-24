@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { KeyRound, LogOut } from "lucide-react";
+import { KeyRound, LogOut, Trash2 } from "lucide-react";
 import { useLogout } from "@/hooks/api/auth";
 import { authError } from "@/services/auth.service";
 import { useProfile } from "../../components/dashboard-shell";
+import DeleteAccountDialog from "./delete-account-dialog";
 import PasswordDialog from "./password-dialog";
 
 export default function AccountSecurity() {
   const { profile } = useProfile();
-  const [showPassword, setShowPassword] = useState(false);
+  const [dialog, setDialog] = useState<"password" | "delete">();
+  const close = () => setDialog(undefined);
 
   const logout = useLogout();
 
@@ -28,7 +30,7 @@ export default function AccountSecurity() {
         {profile.provider === "Email" && (
           <button
             className="dash-button secondary"
-            onClick={() => setShowPassword(true)}
+            onClick={() => setDialog("password")}
           >
             <KeyRound size={16} />
             Change password
@@ -50,7 +52,22 @@ export default function AccountSecurity() {
         </button>
       </div>
       {logout.error && <p role="alert">{authError(logout.error)}</p>}
-      {showPassword && <PasswordDialog close={() => setShowPassword(false)} />}
+      <div className="security-row">
+        <div>
+          <strong>Delete account</strong>
+          <p>Permanently remove your profile and sign out on all devices.</p>
+        </div>
+        <button
+          className="dash-button danger"
+          onClick={() => setDialog("delete")}
+        >
+          <Trash2 size={16} />
+          Delete account
+        </button>
+      </div>
+
+      {dialog === "password" && <PasswordDialog close={close} />}
+      {dialog === "delete" && <DeleteAccountDialog close={close} />}
     </section>
   );
 }

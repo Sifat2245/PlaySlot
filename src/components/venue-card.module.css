@@ -15,10 +15,6 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.card[data-selected="true"] {
-  border-color: #92bd16;
-  box-shadow: 0 0 0 1px #92bd16;
-}
 .header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -259,17 +255,6 @@
   .actions > :is(button, a) {
     transition: none;
   }
-}
-.card[data-selected] {
-  gap: 14px;
-  padding: 15px;
-}
-.card[data-selected] .cover {
-  width: 48px;
-  height: 48px;
-}
-.card[data-selected] .actions > :is(button, a) {
-  min-height: 44px;
 }
 .identity h2 button {
   text-align: left;

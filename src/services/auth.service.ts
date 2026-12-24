@@ -3,6 +3,8 @@ import axiosPublic from "@/hooks/axiosPublic";
 import axiosSecure from "@/hooks/axiosSecure";
 import type {
   AuthResponse,
+  ChangePasswordValues,
+  DeleteAccountValues,
   LoginValues,
   ProfileUpdate,
   SignupValues,
@@ -37,6 +39,14 @@ export async function updateProfile(values: ProfileUpdate) {
   const { data } = await axiosSecure.patch<AuthResponse>("/auth/me", values);
 
   return data.data;
+}
+
+export async function changePassword(values: ChangePasswordValues) {
+  await axiosSecure.patch("/auth/change-password", values);
+}
+
+export async function deleteAccount(values: DeleteAccountValues) {
+  await axiosSecure.delete("/auth/me", { data: values });
 }
 
 export async function logout() {

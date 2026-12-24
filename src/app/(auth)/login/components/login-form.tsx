@@ -7,7 +7,7 @@ import { authError } from "@/services/auth.service";
 import type { LoginValues } from "@/types/auth";
 import { Field, Submit, emailRules, Preview } from "../../components/fields";
 
-export default function LoginForm({ registered }: { registered: boolean }) {
+export default function LoginForm({ notice }: { notice: string }) {
   const login = useLogin();
 
   const {
@@ -22,7 +22,7 @@ export default function LoginForm({ registered }: { registered: boolean }) {
       noValidate
       onSubmit={handleSubmit((values) => login.mutate(values))}
     >
-      {registered && <Preview>Account created. Log in to continue.</Preview>}
+      {notice && <Preview>{notice}</Preview>}
       <Field
         label="Email address"
         placeholder="you@example.com"

@@ -13,7 +13,6 @@ type Props = {
   badges: ReactNode;
   metrics: Metric[];
   children: ReactNode;
-  selected?: boolean;
   onDetails?: () => void;
 };
 
@@ -39,7 +38,6 @@ export default function VenueCard({
   badges,
   metrics,
   children,
-  selected,
   onDetails,
 }: Props) {
   const cover = (
@@ -47,7 +45,7 @@ export default function VenueCard({
   );
 
   return (
-    <article className={styles.card} aria-label={name} data-selected={selected}>
+    <article className={styles.card} aria-label={name}>
       <div className={styles.header}>
         {onDetails ? (
           <button

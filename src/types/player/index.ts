@@ -72,9 +72,3 @@ export type PlayerProfile = {
   businessPhone?: string;
   businessAddress?: string;
 };
-
-export type PasswordValues = {
-  current: string;
-  password: string;
-  confirm: string;
-};

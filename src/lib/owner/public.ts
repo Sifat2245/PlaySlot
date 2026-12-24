@@ -11,7 +11,7 @@ import { dashboardStore, localNow } from "./session";
 function publicTurf(
   store: OwnerStore,
   t: Venue,
-  view: "directory" | "featured" | "detail",
+  view: "directory" | "detail",
 ): Turf {
   const now = localNow();
   const today = now.slice(0, 10);
@@ -59,7 +59,7 @@ function publicTurf(
     gallery: view === "detail" ? t.photos.slice(1) : [],
     owner: { name: owner.name, email: owner.email, phone: t.phone, demo: true },
     slots,
-    schedule: view !== "directory" ? schedule : undefined,
+    schedule: view === "detail" ? schedule : undefined,
     lastDate: shift(today, t.horizon - 1),
   };
 }
@@ -73,9 +73,7 @@ async function currentBusiness() {
   return store;
 }
 
-export async function publicDirectory(
-  view: "directory" | "featured" = "directory",
-): Promise<Turf[]> {
+export async function publicDirectory(): Promise<Turf[]> {
   const store = await currentBusiness();
 
   if (!store) return turfs;
@@ -85,7 +83,7 @@ export async function publicDirectory(
   return [
     ...store.turfs
       .filter((t) => t.active && !t.deleted)
-      .map((t) => publicTurf(store, t, view)),
+      .map((t) => publicTurf(store, t, "directory")),
     ...turfs.filter(
       (t) =>
         !ids.has(t.id) &&

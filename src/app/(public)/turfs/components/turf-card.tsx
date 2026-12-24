@@ -2,11 +2,9 @@ import Link from "next/link";
 import { CalendarDays, Eye, Layers, Star, Users, Wallet } from "lucide-react";
 import VenueCard, { Pill } from "@/components/venue-card";
 import { money } from "@/lib/player";
-import type { Turf } from "@/types/turfs";
+import type { TurfProps } from "@/types/turfs";
 
-type Props = { turf: Turf; selected?: boolean; onSelect?: () => void };
-
-export default function TurfCard({ turf, selected, onSelect }: Props) {
+export default function TurfCard({ turf }: TurfProps) {
   const available = turf.slots.some((s) => s.available);
   const href = "/turfs/" + turf.slug;
 
@@ -14,7 +12,6 @@ export default function TurfCard({ turf, selected, onSelect }: Props) {
     <VenueCard
       name={turf.name}
       photo={turf.image}
-      selected={selected}
       location={turf.area + ", " + (turf.city ?? "Dhaka")}
       details={
         <span>
@@ -47,22 +44,10 @@ export default function TurfCard({ turf, selected, onSelect }: Props) {
         <Eye />
         View details
       </Link>
-      {onSelect ? (
-        <button
-          type="button"
-          data-primary={selected}
-          aria-pressed={selected}
-          onClick={onSelect}
-        >
-          <CalendarDays />
-          {selected ? "Selected" : "Select turf"}
-        </button>
-      ) : (
-        <Link data-primary={available} href={href + "#slots"}>
-          <CalendarDays />
-          {available ? "View slots" : "Check dates"}
-        </Link>
-      )}
+      <Link data-primary={available} href={href + "#slots"}>
+        <CalendarDays />
+        {available ? "View slots" : "Check dates"}
+      </Link>
     </VenueCard>
   );
 }

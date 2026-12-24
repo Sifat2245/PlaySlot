@@ -5,9 +5,16 @@ import LoginForm from "./components/login-form";
 export const metadata = { title: "Log in | PlaySlot" };
 
 async function Form({ searchParams }: PageProps<"/login">) {
-  const { registered } = await searchParams;
+  const { registered, passwordChanged, deleted } = await searchParams;
 
-  return <LoginForm registered={registered === "1"} />;
+  let notice = "";
+
+  if (registered === "1") notice = "Account created. Log in to continue.";
+  if (passwordChanged === "1")
+    notice = "Password changed. Log in with your new password.";
+  if (deleted === "1") notice = "Your account has been permanently deleted.";
+
+  return <LoginForm notice={notice} />;
 }
 
 export default function Page(props: PageProps<"/login">) {

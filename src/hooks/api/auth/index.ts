@@ -3,6 +3,8 @@
 import { dashboardHome } from "@/lib/dashboard";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  changePassword,
+  deleteAccount,
   getMe,
   login,
   logout,
@@ -56,14 +58,30 @@ export function useUpdateProfile() {
   });
 }
 
-export function useLogout() {
+function useEndSession<T>(
+  mutationFn: (values: T) => Promise<void>,
+  destination: string,
+) {
   const client = useQueryClient();
 
   return useMutation({
-    mutationFn: logout,
+    mutationFn,
+    retry: false,
     onSuccess() {
       client.clear();
-      window.location.replace("/login");
+      window.location.replace(destination);
     },
   });
+}
+
+export function useChangePassword() {
+  return useEndSession(changePassword, "/login?passwordChanged=1");
+}
+
+export function useDeleteAccount() {
+  return useEndSession(deleteAccount, "/login?deleted=1");
+}
+
+export function useLogout() {
+  return useEndSession<void>(logout, "/login");
 }
