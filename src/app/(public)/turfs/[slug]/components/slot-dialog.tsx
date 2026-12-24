@@ -8,7 +8,10 @@ import PlayerBooking from "./player-booking";
 import styles from "../details.module.css";
 import action from "@/components/ui/action.module.css";
 
-export default function SlotDialog({ turf }: TurfProps) {
+export default function SlotDialog({
+  turf,
+  hasSession,
+}: TurfProps & { hasSession: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   const [open, setOpen] = useState(false);
@@ -20,9 +23,14 @@ export default function SlotDialog({ turf }: TurfProps) {
   }
 
   useEffect(() => {
-    if (window.location.hash !== "#slots") return;
-    const frame = requestAnimationFrame(show);
-    return () => cancelAnimationFrame(frame);
+    const element = dialog.current;
+    const frame = window.location.hash === "#slots" ? requestAnimationFrame(show) : null;
+
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      // Next.js may keep this page mounted but hidden during navigation.
+      element?.close();
+    };
   }, []);
 
   return (
@@ -62,7 +70,7 @@ export default function SlotDialog({ turf }: TurfProps) {
         ) : availability.data === null ? (
           <p className="p-5">This turf is no longer available.</p>
         ) : availability.data && open ? (
-          <PlayerBooking turf={availability.data} />
+          <PlayerBooking turf={availability.data} hasSession={hasSession} />
         ) : (
           <p className="p-5" role="status">
             Loading slots…

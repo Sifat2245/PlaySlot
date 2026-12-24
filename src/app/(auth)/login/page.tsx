@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import AuthLink from "../components/auth-link";
 import LoginForm from "./components/login-form";
 
 export const metadata = { title: "Log in | PlaySlot" };
@@ -25,7 +25,7 @@ export default function Page(props: PageProps<"/login">) {
         <Form {...props} />
       </Suspense>
       <p>
-        New to PlaySlot? <Link href="/signup">Create an account</Link>
+        New to PlaySlot? <AuthLink href="/signup">Create an account</AuthLink>
       </p>
     </>
   );

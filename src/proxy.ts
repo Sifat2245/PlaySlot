@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { canVisitDashboard, dashboardHome } from "@/lib/dashboard";
+import { authHref } from "@/lib/auth-redirect";
 import { getSessionUser } from "@/lib/session";
 
 export async function proxy(request: NextRequest) {
@@ -32,7 +33,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const destination = user ? dashboardHome[user.role] : "/login";
+  const destination = user
+    ? dashboardHome[user.role]
+    : authHref("/login", pathname + request.nextUrl.search);
 
   return NextResponse.redirect(new URL(destination, request.url), {
     headers: { "Cache-Control": "private, no-store" },

@@ -3,37 +3,16 @@ import type { TurfFiltersProps } from "@/types/turfs";
 import styles from "../turfs.module.css";
 
 export default function TurfFilters({
-  turfs,
+  options,
   filters,
   update,
   clear,
 }: TurfFiltersProps) {
-  const areas = [...new Set(turfs.map((t) => t.area))].sort();
-
-  const times = [
-    ...new Set(turfs.flatMap((t) => t.slots.map((s) => s.time))),
-  ].sort();
-
-  const cap = Math.max(0, ...turfs.map((t) => t.price));
-
+  const { areas, times, sizes, surfaces, amenities, maxPrice: cap } = options;
   const groups = [
-    {
-      name: "size",
-      title: "Team size",
-      options: [...new Set(turfs.map((t) => t.players))]
-        .sort((a, b) => a - b)
-        .map(String),
-    },
-    {
-      name: "surface",
-      title: "Playing surface",
-      options: [...new Set(turfs.map((t) => t.surface))],
-    },
-    {
-      name: "amenities",
-      title: "Amenities",
-      options: [...new Set(turfs.flatMap((t) => t.amenities))].sort(),
-    },
+    { name: "size", title: "Team size", options: sizes.map(String) },
+    { name: "surface", title: "Playing surface", options: surfaces },
+    { name: "amenities", title: "Amenities", options: amenities },
   ];
 
   return (
@@ -84,7 +63,7 @@ export default function TurfFilters({
           type="range"
           min={0}
           max={cap}
-          step={100}
+          step={1}
           value={filters.get("max") || cap}
           onChange={(e) =>
             update("max", +e.target.value === cap ? "" : e.target.value)
@@ -119,20 +98,6 @@ export default function TurfFilters({
           </fieldset>
         );
       })}
-      <label>
-        Minimum rating
-        <select
-          value={filters.get("rating") || ""}
-          onChange={(e) => update("rating", e.target.value)}
-        >
-          <option value="">All ratings</option>
-          {[4.2, 4.5, 4.8].map((n) => (
-            <option key={n} value={n}>
-              {n} and above
-            </option>
-          ))}
-        </select>
-      </label>
     </div>
   );
 }

@@ -4,13 +4,19 @@ import { dashboardHome } from "@/lib/dashboard";
 import { Menu, X } from "lucide-react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import Link from "next/link";
-import { useState } from "react";
+import { useLoginHref } from "@/hooks/use-login-href";
+import { Suspense, useState } from "react";
 import Action from "./action";
 import { useSession } from "@/hooks/api/auth";
 import Brand from "./brand";
 
-export default function Header() {
-  const { data: user } = useSession();
+function GetStarted() {
+  const href = useLoginHref();
+  return <Action href={href}>Get Started</Action>;
+}
+
+export default function Header({ hasSession }: { hasSession: boolean }) {
+  const { data: user } = useSession({ enabled: hasSession });
   const segment = useSelectedLayoutSegment();
   const [open, setOpen] = useState(false);
 
@@ -44,7 +50,9 @@ export default function Header() {
       {user ? (
         <Action href={dashboardHome[user.role]}>Dashboard</Action>
       ) : (
-        <Action href="/login">Get Started</Action>
+        <Suspense fallback={<Action href="/login">Get Started</Action>}>
+          <GetStarted />
+        </Suspense>
       )}
       <button
         className="toggle"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLoginHref } from "@/hooks/use-login-href";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { ArrowRight, CalendarDays, Clock3 } from "lucide-react";
@@ -29,6 +30,7 @@ function slotStatus(slot: TurfSlot, expired: boolean) {
 }
 
 export default function SlotPicker({ turf, user, create }: Props) {
+  const loginHref = useLoginHref("#slots");
   const clock = useSyncExternalStore(
     subscribeToClock,
     getDhakaDateTime,
@@ -222,7 +224,7 @@ export default function SlotPicker({ turf, user, create }: Props) {
         {!user ? (
           <Link
             className="block rounded-lg bg-lime-brand text-center p-3 font-heading"
-            href="/login"
+            href={loginHref}
           >
             Sign in to book
           </Link>

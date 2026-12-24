@@ -1,3 +1,4 @@
+import { hasSessionCookie } from "@/lib/session";
 import { publicVenue } from "@/lib/public-turfs";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -56,7 +57,11 @@ export default async function TurfPage({ params }: PageProps<"/turfs/[slug]">) {
               {turf.active === false ? (
                 <p role="status">This turf is currently inactive.</p>
               ) : (
-                <SlotDialog key={turf.slug} turf={turf} />
+                <SlotDialog
+                  key={turf.slug}
+                  turf={turf}
+                  hasSession={await hasSessionCookie()}
+                />
               )}
               <p className="text-sm text-center text-slate-600 mt-3">
                 {turf.duration ?? 60}-minute slots · Dhaka time

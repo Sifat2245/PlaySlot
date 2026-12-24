@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import { authHref } from "@/lib/auth-redirect";
 import { authProfile } from "@/lib/auth-profile";
 import Link from "next/link";
 import Image from "next/image";
@@ -92,7 +93,7 @@ export default function DashboardShell({
   user: AuthUser;
   children: React.ReactNode;
 }) {
-  const session = useSession(user);
+  const session = useSession({ initialData: user });
   const member = session.data ?? user;
   const segments = useSelectedLayoutSegments();
   const current = "/dashboard/" + segments.join("/");
@@ -102,7 +103,10 @@ export default function DashboardShell({
     member.role
   ];
 
-  if (session.data === null) redirect("/login");
+  if (session.data === null) {
+    const { pathname, search, hash } = window.location;
+    redirect(authHref("/login", pathname + search + hash));
+  }
 
   if (member.id !== user.id) {
     return <Link href="/">Account changed. Return home</Link>;

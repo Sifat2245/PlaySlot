@@ -5,8 +5,11 @@ import type { TurfProps } from "@/types/turfs";
 import ActiveHold from "./active-hold";
 import SlotPicker from "./slot-picker";
 
-export default function PlayerBooking({ turf }: TurfProps) {
-  const session = useSession();
+export default function PlayerBooking({
+  turf,
+  hasSession,
+}: TurfProps & { hasSession: boolean }) {
+  const session = useSession({ enabled: hasSession });
   const user = session.data;
   const player = user?.role === "PLAYER" ? user : undefined;
   const { hold, create, release, refresh } = useBookingHold(
@@ -15,7 +18,7 @@ export default function PlayerBooking({ turf }: TurfProps) {
     player?.id,
   );
 
-  if (session.isPending || (player && hold.isPending))
+  if (session.isLoading || (player && hold.isPending))
     return (
       <p className="p-5" role="status">
         Checking your booking…

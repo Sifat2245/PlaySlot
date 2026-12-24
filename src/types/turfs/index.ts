@@ -40,9 +40,37 @@ export type Turf = {
 };
 
 export type TurfProps = { turf: Turf };
-export type TurfListProps = { turfs: Turf[] };
+export type TurfSummary = Pick<
+  Turf,
+  | "id"
+  | "name"
+  | "slug"
+  | "image"
+  | "area"
+  | "city"
+  | "sport"
+  | "surface"
+  | "players"
+  | "price"
+  | "rating"
+> & { available: boolean };
 
-export type TurfFiltersProps = TurfListProps & {
+export type TurfPage = {
+  data: TurfSummary[];
+  meta: { page: number; limit: number; total: number; totalPages: number };
+};
+
+export type TurfFilterOptions = {
+  areas: string[];
+  times: string[];
+  surfaces: string[];
+  amenities: string[];
+  sizes: number[];
+  maxPrice: number;
+};
+
+export type TurfFiltersProps = {
+  options: TurfFilterOptions;
   filters: URLSearchParams;
   update: (key: string, value: string) => void;
   clear: () => void;

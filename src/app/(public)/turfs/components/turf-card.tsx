@@ -2,10 +2,10 @@ import Link from "next/link";
 import { CalendarDays, Eye, Layers, Star, Users, Wallet } from "lucide-react";
 import VenueCard, { Pill } from "@/components/venue-card";
 import { money } from "@/lib/player";
-import type { TurfProps } from "@/types/turfs";
+import type { TurfSummary } from "@/types/turfs";
 
-export default function TurfCard({ turf }: TurfProps) {
-  const available = turf.slots.some((s) => s.available);
+export default function TurfCard({ turf }: { turf: TurfSummary }) {
+  const { available } = turf;
   const href = "/turfs/" + turf.slug;
 
   return (

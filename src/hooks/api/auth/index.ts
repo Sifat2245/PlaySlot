@@ -1,6 +1,6 @@
 "use client";
 
-import { dashboardHome } from "@/lib/dashboard";
+import { afterLogin } from "@/lib/auth-redirect";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   changePassword,
@@ -15,11 +15,15 @@ import type { AuthUser } from "@/types/auth";
 
 const sessionKey = ["auth", "me"] as const;
 
-export function useSession(initialData?: AuthUser) {
+export function useSession({
+  initialData,
+  enabled = true,
+}: { initialData?: AuthUser; enabled?: boolean } = {}) {
   return useQuery({
     queryKey: sessionKey,
     queryFn: ({ signal }) => getMe(signal),
     initialData,
+    enabled: (query) => enabled && query.state.data !== null,
     staleTime: 30000,
     retry: false,
     refetchOnWindowFocus: "always",
@@ -31,7 +35,11 @@ function useSignInSuccess() {
   const client = useQueryClient();
   return (user: AuthUser) => {
     client.clear();
-    window.location.replace(dashboardHome[user.role]);
+    const returnTo = new URLSearchParams(window.location.search).get(
+      "returnTo",
+    );
+    const destination = afterLogin(user.role, returnTo);
+    window.location.replace(destination);
   };
 }
 

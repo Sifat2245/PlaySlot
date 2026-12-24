@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { publicDirectory } from "@/lib/public-turfs";
+import { featuredTurfs } from "@/lib/public-turfs";
 import TurfCard from "../turfs/components/turf-card";
 import Action from "./action";
 
 async function TurfList() {
-  const turfs = await publicDirectory().catch(() => null);
+  const turfs = await featuredTurfs().catch(() => null);
   if (!turfs)
     return <p>Couldn’t load featured turfs. Please try again later.</p>;
 
@@ -12,7 +12,7 @@ async function TurfList() {
 
   return (
     <div className="grid gap-5">
-      {turfs.slice(0, 3).map((turf) => (
+      {turfs.map((turf) => (
         <TurfCard key={turf.id} turf={turf} />
       ))}
     </div>

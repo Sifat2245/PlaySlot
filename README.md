@@ -24,6 +24,10 @@ Open [Log in](https://playslot.sifatbuilds.dev/login), select a role to fill bot
 
 The homepage includes sample sports content. Turf listings, availability and dashboard records come from the API.
 
+## Finding a turf
+
+Search by name or area, filter by available time, price, team size, surface and amenities, then sort by price or newest first. The API returns one page at a time. The browser keeps the search and page in the URL so a filtered list can be shared or reopened.
+
 ## Booking a game
 
 1. Open **Turfs**, choose a venue and select **Available slots**. Times use Dhaka local time.
@@ -37,7 +41,7 @@ Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui, React Hook Form,
 
 The browser calls `/backend/api/v1` on the frontend origin. Next.js forwards those requests to Express. This lets browser requests and server-rendered dashboard pages use the same `playslot_session` cookie. Express stores the JWT in an HttpOnly cookie so client JavaScript cannot read it. The cookie uses SameSite=Lax and Secure in production.
 
-The route proxy checks the session and role before rendering a dashboard. Express independently checks access to each private resource. Login opens the dashboard for the role returned by the server.
+The route proxy checks the session and role before rendering a dashboard. Express independently checks access to each private resource. Login returns visitors to the requested turf or an authorized private page. Direct logins and unauthorized destinations open the dashboard for the role returned by the server.
 
 ## Run locally
 

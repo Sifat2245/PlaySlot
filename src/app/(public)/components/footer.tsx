@@ -26,7 +26,7 @@ const menus = [
 ];
 
 export default function Footer({ turfs }: { turfs: { area: string }[] }) {
-  const areas = [...new Set(turfs.map((turf) => turf.area))];
+  const areas = turfs.map((turf) => turf.area);
 
   return (
     <footer className={styles.footer}>

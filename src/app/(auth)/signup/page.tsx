@@ -1,4 +1,4 @@
-import Link from "next/link";
+import AuthLink from "../components/auth-link";
 import SignupForm from "./components/signup-form";
 
 export const metadata = { title: "Sign up | PlaySlot" };
@@ -10,7 +10,7 @@ export default function Page() {
       <p>Choose how you want to use PlaySlot.</p>
       <SignupForm />
       <p>
-        Already have an account? <Link href="/login">Log in</Link>
+        Already have an account? <AuthLink href="/login">Log in</AuthLink>
       </p>
     </>
   );

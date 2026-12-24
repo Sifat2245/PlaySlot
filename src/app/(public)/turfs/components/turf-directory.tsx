@@ -2,80 +2,31 @@
 
 import { useSearchParams } from "next/navigation";
 import { useRef, useState, startTransition, useOptimistic } from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import Pagination from "@/components/pagination";
+import ActiveFilters from "./active-filters";
 import TurfFilters from "./turf-filters";
 import TurfCard from "./turf-card";
-import type { Turf, TurfListProps } from "@/types/turfs";
+import { useTurfDirectory, useTurfFilters } from "@/hooks/api/public/turfs";
 import styles from "../turfs.module.css";
 
-function filterTurfs(turfs: Turf[], filters: URLSearchParams) {
-  const query = filters.get("q")?.trim().toLowerCase() || "";
+const pageSizes = [2, 3, 6, 9, 12];
 
-  const area = filters.get("area"),
-    time = filters.get("time");
-
-  const sizes = filters.get("size")?.split(",");
-  const surfaces = filters.get("surface")?.split(",");
-  const amenities = filters.get("amenities")?.split(",") || [];
-
-  const results = turfs.filter(
-    (t) =>
-      (t.name + " " + t.area).toLowerCase().includes(query) &&
-      (!area || t.area === area) &&
-      (!sizes || sizes.includes(String(t.players))) &&
-      (!surfaces || surfaces.includes(t.surface)) &&
-      amenities.every((a) => t.amenities.includes(a)) &&
-      t.price <= Number(filters.get("max") ?? Infinity) &&
-      t.rating >= Number(filters.get("rating") ?? 0) &&
-      (!time ||
-        t.slots.some(
-          (slot) => slot.available && (time === "open" || slot.time === time),
-        )),
-  );
-
-  switch (filters.get("sort")) {
-    case "low":
-      return results.sort((a, b) => a.price - b.price);
-    case "high":
-      return results.sort((a, b) => b.price - a.price);
-    case "rating":
-      return results.sort((a, b) => b.rating - a.rating);
-    default:
-      return results;
-  }
-}
-
-export default function TurfDirectory({ turfs }: TurfListProps) {
+export default function TurfDirectory() {
   const params = useSearchParams();
   const [query, setQuery] = useOptimistic(params.toString());
   const filters = new URLSearchParams(query);
   const [open, setOpen] = useState(false);
   const top = useRef<HTMLDivElement>(null);
 
-  const activeFilters = [
-    "area",
-    "size",
-    "surface",
-    "max",
-    "time",
-    "amenities",
-    "rating",
-  ].flatMap((key) =>
-    (filters.get(key)?.split(",") ?? []).map((value) => ({ key, value })),
-  );
-
-  const matches = filterTurfs(turfs, filters);
-  const perPage = Number(filters.get("limit"));
-  const limit = [6, 9, 12].includes(perPage) ? perPage : 6;
-  const pages = Math.ceil(matches.length / limit);
-
-  const page = Math.max(
-    1,
-    Math.min(pages, Math.floor(Number(filters.get("page"))) || 1),
-  );
-
-  const offset = (page - 1) * limit;
+  const options = useTurfFilters();
+  const { results, loading } = useTurfDirectory(query);
+  const { data: items = [], meta } = results.data ?? {};
+  const total = meta?.total ?? 0;
+  const page = meta?.page ?? 1;
+  const offset = (page - 1) * (meta?.limit ?? 0);
+  const requestedLimit = Number(filters.get("limit"));
+  const limit = pageSizes.includes(requestedLimit) ? requestedLimit : 6;
 
   function navigate(next: URLSearchParams, push = false) {
     const search = next.toString();
@@ -139,6 +90,7 @@ export default function TurfDirectory({ turfs }: TurfListProps) {
           <Search size={20} />
           <input
             type="search"
+            maxLength={160}
             aria-label="Search turfs or areas"
             placeholder="Search turfs or areas"
             value={filters.get("q") || ""}
@@ -159,8 +111,7 @@ export default function TurfDirectory({ turfs }: TurfListProps) {
             value={filters.get("sort") || ""}
             onChange={(e) => update("sort", e.target.value)}
           >
-            <option value="">Recommended</option>
-            <option value="rating">Highest rated</option>
+            <option value="">Newest first</option>
             <option value="low">Price: low to high</option>
             <option value="high">Price: high to low</option>
           </select>
@@ -168,22 +119,38 @@ export default function TurfDirectory({ turfs }: TurfListProps) {
       </div>
       <div className={styles.layout}>
         <aside id="filters" className={open ? styles.open : ""}>
-          <TurfFilters
-            turfs={turfs}
-            filters={filters}
-            update={update}
-            clear={clear}
-          />
+          {options.isPending ? (
+            <p role="status">Loading filters…</p>
+          ) : options.isError ? (
+            <button onClick={() => options.refetch()}>
+              Couldn’t load filters. Retry
+            </button>
+          ) : (
+            <TurfFilters
+              options={options.data}
+              filters={filters}
+              update={update}
+              clear={clear}
+            />
+          )}
           <button className={styles.apply} onClick={showResults}>
-            Show {matches.length} results
+            {loading
+              ? "Searching…"
+              : results.isError
+                ? "Close filters"
+                : `Show ${total} results`}
           </button>
         </aside>
         <section aria-label="Turf results" className="min-w-0">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
             <p role="status">
-              {matches.length
-                ? `Showing ${offset + 1}–${Math.min(offset + limit, matches.length)} of ${matches.length} turfs`
-                : "No turfs found"}
+              {loading
+                ? "Searching turfs…"
+                : results.isError
+                  ? "Search unavailable"
+                  : total
+                    ? `Showing ${offset + 1}–${offset + items.length} of ${total} turfs`
+                    : "No turfs found"}
             </p>
             <label>
               Per page{" "}
@@ -192,58 +159,45 @@ export default function TurfDirectory({ turfs }: TurfListProps) {
                 value={limit}
                 onChange={(e) => update("limit", e.target.value)}
               >
-                {[6, 9, 12].map((n) => (
+                {pageSizes.map((n) => (
                   <option key={n}>{n}</option>
                 ))}
               </select>
             </label>
           </div>
-          {activeFilters.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-5">
-              {activeFilters.map(({ key, value }) => {
-                const labels: Record<string, string> = {
-                  max: "Up to ৳" + value,
-                  size: value + "-a-side",
-                  time: value === "open" ? "Available" : value,
-                  rating: value + " stars & above",
-                };
-
-                const label = labels[key] ?? value;
-
-                return (
-                  <button
-                    key={key + value}
-                    type="button"
-                    className="flex items-center gap-2 rounded-md bg-navy text-white text-sm px-3 py-2"
-                    aria-label={"Remove " + label}
-                    onClick={() =>
-                      update(
-                        key,
-                        filters
-                          .get(key)!
-                          .split(",")
-                          .filter((item) => item !== value)
-                          .join(","),
-                      )
-                    }
-                  >
-                    {label}
-                    <X size={14} />
-                  </button>
-                );
-              })}
+          <ActiveFilters filters={filters} update={update} />
+          {loading ? (
+            <div aria-hidden className={styles.grid}>
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-48 rounded-xl bg-slate-100 motion-safe:animate-pulse"
+                />
+              ))}
             </div>
-          )}
-          {matches.length ? (
+          ) : results.isError ? (
+            <div role="alert" className="py-16 text-center">
+              <p>Couldn’t load turfs. Try again or clear the filters.</p>
+              <button
+                className="mt-4 mr-5 underline"
+                onClick={() => results.refetch()}
+              >
+                Retry
+              </button>
+              <button className="underline" onClick={clear}>
+                Clear filters
+              </button>
+            </div>
+          ) : items.length ? (
             <>
               <div className={styles.grid}>
-                {matches.slice(offset, offset + limit).map((turf) => (
+                {items.map((turf) => (
                   <TurfCard key={turf.id} turf={turf} />
                 ))}
               </div>
               <Pagination
                 page={page}
-                totalPages={pages}
+                totalPages={meta?.totalPages ?? 0}
                 onPageChange={changePage}
                 label="Turf pages"
               />
