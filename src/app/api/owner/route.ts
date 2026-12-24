@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   const params = req.nextUrl.searchParams;
   const view = params.get("view");
 
-  if (view === "payments") return ownerPayments(store, now, params);
+  if (view === "payments") return ownerPayments(store, params);
 
   rollBookingWindow(store, now);
   let response;

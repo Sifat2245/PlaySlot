@@ -4,12 +4,8 @@ import { report } from "@/lib/admin/report";
 import { exportPayments } from "@/lib/admin/export";
 import { receipt } from "../player/receipt";
 
-export function ownerPayments(
-  store: OwnerStore,
-  now: string,
-  params: URLSearchParams,
-) {
-  const data = platformData(store, now);
+export function ownerPayments(store: OwnerStore, params: URLSearchParams) {
+  const data = platformData(store);
   const payments = data.payments.filter((b) => b.owner.id === data.current);
 
   if (params.has("receipt")) {

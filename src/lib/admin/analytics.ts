@@ -4,13 +4,10 @@ import { statuses } from "./report";
 import type { Analytics } from "@/types/admin";
 
 export function analytics(
-  { accounts, courts, bookings, payments }: Data,
+  { bookings, payments }: Data,
   today: string,
-): Analytics {
-  const roles = (role: string) =>
-    accounts.filter((u) => u.role === role).length;
-
-  function series(mode: string, growth = false): [string, number][] {
+): Omit<Analytics, "users" | "turfs"> {
+  function series(mode: string): [string, number][] {
     const monthly = mode === "Monthly",
       step = mode === "Weekly" ? 7 : 1;
 
@@ -33,29 +30,21 @@ export function analytics(
 
       return [
         monthly ? shortDate(from).split(" ").at(-1)! : shortDate(from),
-        growth
-          ? accounts.filter((u) => inside(u.memberSince)).length
-          : volume(payments.filter((b) => inside(b.paidOn))),
+        volume(payments.filter((b) => inside(b.paidOn))),
       ];
     });
   }
 
   return {
     metrics: {
-      "Total users": accounts.length,
-      "Total players": roles("Player"),
-      "Total turf owners": roles("Turf Owner"),
-      "Total turfs": courts.length,
       "Total bookings": bookings.length,
       "Total payment volume": volume(payments),
       "Pending bookings": bookings.filter((b) => b.status === "Pending").length,
-      "Blocked users": accounts.filter((u) => u.block).length,
     },
     charts: {
       Daily: series("Daily"),
       Weekly: series("Weekly"),
       Monthly: series("Monthly"),
-      growth: series("Monthly", true),
       status: statuses.map((s) => [
         s,
         bookings.filter((b) => b.status === s).length,
@@ -67,8 +56,6 @@ export function analytics(
         ])
         .sort((a, b) => b[1] - a[1]),
     },
-    users: accounts.slice(0, 5),
-    turfs: [...courts].sort((a, b) => b.volume - a.volume).slice(0, 5),
     bookings: bookings.slice(0, 5),
     payments: payments.slice(0, 5),
   };

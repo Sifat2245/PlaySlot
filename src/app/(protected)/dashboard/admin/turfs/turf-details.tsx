@@ -1,26 +1,30 @@
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import type { Court } from "@/types/admin";
+import type { Court, TurfUpdate } from "@/types/admin";
 import { money } from "@/lib/player";
 import Modal from "../../components/modal";
 import { Badge } from "../../components/common";
 import Facts from "../components/facts";
-import { useDecision } from "../components/api";
+import { useUpdateTurf } from "@/hooks/api/admin";
+import { authError } from "@/services/auth.service";
 
 export default function TurfDetails({
   turf: t,
-  initial,
   close,
 }: {
   turf: Court;
-  initial?: string;
   close: () => void;
 }) {
-  const [action, set] = useState(initial);
-  const change = useDecision(true, close);
+  const [action, set] = useState<TurfUpdate["action"]>();
+  const change = useUpdateTurf();
 
-  const labels: Record<string, string> = {
+  const actions: TurfUpdate["action"][] = t.suspended
+    ? ["restore"]
+    : t.active
+      ? ["deactivate", "suspend"]
+      : ["activate"];
+
+  const labels: Record<TurfUpdate["action"], string> = {
     suspend: "Suspend turf",
     restore: "Restore turf",
     activate: t.review ? "Approve turf" : "Activate turf",
@@ -38,12 +42,14 @@ export default function TurfDetails({
             ? "Players will be able to find and book this turf."
             : "This will hide the listing and stop new bookings. Review existing confirmed bookings separately."}
         </p>
-        {change.error && <p role="alert">{change.error.message}</p>}
+        {change.error && <p role="alert">{authError(change.error)}</p>}
         <div className="dash-actions">
           <button
             className={"dash-button " + (t.active ? "danger" : "")}
             disabled={change.isPending}
-            onClick={() => change.mutate({ action, id: t.id })}
+            onClick={() =>
+              change.mutate({ action, id: t.id }, { onSuccess: close })
+            }
           >
             Confirm
           </button>
@@ -76,29 +82,16 @@ export default function TurfDetails({
           Status: <Badge value={t.status} />,
           Owner: t.owner.name,
           Email: t.owner.email,
-          Phone: t.owner.phone,
+          Phone: t.owner.phone || "—",
           Sport: t.sport,
           Location: t.address,
           "Hourly rate": money(t.price),
           Hours: t.open + " – " + t.close,
           Facilities: t.amenities.join(", "),
-          Bookings: t.bookings,
-          "Total payment volume": money(t.volume),
         }}
       />
       <div className="dash-actions">
-        <Link
-          className="dash-button secondary"
-          href={"/dashboard/admin/bookings?turf=" + t.id}
-        >
-          View bookings
-        </Link>
-        {(t.suspended
-          ? ["restore"]
-          : t.active
-            ? ["deactivate", "suspend"]
-            : ["activate"]
-        ).map((a) => (
+        {actions.map((a) => (
           <button
             className={"dash-button " + (a === "suspend" ? "danger" : "")}
             key={a}

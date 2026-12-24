@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import type { Analytics } from "@/types/admin";
 import { LoadState } from "../components/common";
-import { useRegistry } from "./components/api";
+import { useAdminOverview } from "@/hooks/api/admin";
 import Metrics from "./components/metrics";
 import Charts from "./components/charts";
 import Recent from "./components/recent";
 
 export default function AdminPage() {
-  const { data, isError, refetch } = useRegistry<Analytics>("overview");
+  const { data, isError, refetch } = useAdminOverview();
 
   if (!data) return <LoadState failed={isError} retry={refetch} />;
 

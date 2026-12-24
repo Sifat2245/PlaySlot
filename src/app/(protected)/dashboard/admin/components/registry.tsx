@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { RotateCcw, Download } from "lucide-react";
-import type { View, Report, Filters, Row } from "@/types/admin";
+import type { View, Report, Filters, Row, UserUpdate } from "@/types/admin";
 import Pagination from "@/components/pagination";
 import { LoadState } from "../../components/common";
-import { useRegistry } from "./api";
+import type { UseQueryResult } from "@tanstack/react-query";
 import Metrics from "./metrics";
 import Records from "./records";
 import UserDetails from "../users/user-details";
@@ -36,36 +35,25 @@ const copy = {
   ],
 };
 
+type Props = {
+  filters: Filters;
+  set: (filters: Filters) => void;
+  report: UseQueryResult<Report>;
+} & ({ view: View; scope?: "admin" } | { view: "payments"; scope: "owner" });
+
 export default function Registry({
   view,
   scope = "admin",
-}: { view: View; scope?: "admin" } | { view: "payments"; scope: "owner" }) {
-  const query = useSearchParams();
-
-  const [filters, set] = useState<Filters>(() =>
-    Object.fromEntries(
-      [...query].filter(([key]) =>
-        [
-          "q",
-          "role",
-          "status",
-          "sort",
-          "turf",
-          "location",
-          "sport",
-          "payment",
-          "from",
-          "to",
-          "owner",
-          "method",
-        ].includes(key),
-      ),
-    ),
-  );
-
-  const [selected, open] = useState<{ row: Row; action?: string }>();
+  filters,
+  set,
+  report,
+}: Props) {
+  const [selected, open] = useState<{
+    row: Row;
+    action?: UserUpdate["action"];
+  }>();
   const close = () => open(undefined);
-  const { data, isError, refetch } = useRegistry<Report>(view, filters, scope);
+  const { data, isError, refetch } = report;
 
   const [title, description, placeholder] =
     scope === "owner"
@@ -190,7 +178,7 @@ export default function Registry({
             close={close}
           />
         ) : "image" in row ? (
-          <TurfDetails turf={row} initial={selected.action} close={close} />
+          <TurfDetails turf={row} close={close} />
         ) : (
           <ActivityDetails
             scope={scope}

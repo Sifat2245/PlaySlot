@@ -1,7 +1,7 @@
-import Registry from "../components/registry";
+import AdminPayments from "./payments-list";
 
 export const metadata = { title: "Admin · payments" };
 
 export default function Page() {
-  return <Registry view="payments" />;
+  return <AdminPayments />;
 }

@@ -15,14 +15,34 @@ export type Platform = {
   playerBookings: PlayerBooking[];
 };
 
-export type Account = Member & { stats: Record<string, string | number> };
+export type Account = Pick<
+  Member,
+  "id" | "role" | "name" | "email" | "memberSince" | "provider" | "block"
+> & {
+  phone: string | null;
+  address: string | null;
+  stats: Record<string, number>;
+};
 
-export type Court = Omit<Venue, "photos"> & {
+export type Court = Pick<
+  Venue,
+  | "id"
+  | "name"
+  | "area"
+  | "price"
+  | "description"
+  | "sport"
+  | "address"
+  | "open"
+  | "close"
+  | "amenities"
+  | "active"
+  | "suspended"
+  | "review"
+> & {
   image: string;
-  owner: Member;
+  owner: Pick<Account, "id" | "name" | "email" | "phone">;
   status: string;
-  bookings: number;
-  volume: number;
 };
 
 export type Activity = RequestRow & {
@@ -46,11 +66,26 @@ export type Report = {
   current: string;
 };
 
-export type Analytics = {
+export type DirectoryOverview = {
+  metrics: Report["metrics"];
+  growth: [string, number][];
+  users: Pick<Account, "id" | "name" | "role" | "email" | "memberSince">[];
+  turfs: Pick<Court, "id" | "name" | "image" | "area" | "price">[];
+};
+
+export type Analytics = Pick<DirectoryOverview, "users" | "turfs"> & {
   metrics: Report["metrics"];
   charts: Record<string, [string, number][]>;
-  users: Member[];
-  turfs: Court[];
   bookings: Activity[];
   payments: Activity[];
+};
+
+export type UserUpdate =
+  | { id: string; action: "role"; role: string }
+  | { id: string; action: "block"; reason: string; notes: string }
+  | { id: string; action: "unblock" };
+
+export type TurfUpdate = {
+  id: string;
+  action: "activate" | "deactivate" | "suspend" | "restore";
 };

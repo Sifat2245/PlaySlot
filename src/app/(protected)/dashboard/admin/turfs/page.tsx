@@ -1,7 +1,7 @@
-import Registry from "../components/registry";
+import AdminTurfs from "./turfs-list";
 
 export const metadata = { title: "Admin · turfs" };
 
 export default function Page() {
-  return <Registry view="turfs" />;
+  return <AdminTurfs />;
 }

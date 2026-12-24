@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { displayDate } from "@/lib/player";
-import type { Account } from "@/types/admin";
+import type { Account, UserUpdate } from "@/types/admin";
 import { Avatar } from "../../components/dashboard-shell";
 import Modal from "../../components/modal";
 import { Badge } from "../../components/common";
 import Facts from "../components/facts";
-import { useDecision } from "../components/api";
+import { useUpdateUser } from "@/hooks/api/admin";
+import { authError } from "@/services/auth.service";
 
 export default function UserDetails({
   user: u,
@@ -15,11 +16,11 @@ export default function UserDetails({
 }: {
   user: Account;
   self: boolean;
-  initial?: string;
+  initial?: UserUpdate["action"];
   close: () => void;
 }) {
   const [action, set] = useState(initial);
-  const change = useDecision(false, close);
+  const change = useUpdateUser();
   const status = u.block ? "Blocked" : "Active";
 
   const title =
@@ -48,11 +49,27 @@ export default function UserDetails({
           className="dash-form"
           onSubmit={(e) => {
             e.preventDefault();
-            change.mutate({
-              id: u.id,
-              action,
-              ...Object.fromEntries(new FormData(e.currentTarget)),
-            });
+            const form = new FormData(e.currentTarget);
+            const id = u.id;
+
+            if (action === "role") {
+              change.mutate(
+                { id, action, role: String(form.get("role")) },
+                { onSuccess: close },
+              );
+            } else if (action === "block") {
+              change.mutate(
+                {
+                  id,
+                  action,
+                  reason: String(form.get("reason") ?? ""),
+                  notes: String(form.get("notes") ?? ""),
+                },
+                { onSuccess: close },
+              );
+            } else {
+              change.mutate({ id, action }, { onSuccess: close });
+            }
           }}
         >
           {action === "role" ? (
@@ -91,7 +108,7 @@ export default function UserDetails({
           ) : (
             <p>Restore access to this account?</p>
           )}
-          {change.error && <p role="alert">{change.error.message}</p>}
+          {change.error && <p role="alert">{authError(change.error)}</p>}
           <div className="dash-actions">
             <button
               className={"dash-button " + (action === "block" ? "danger" : "")}
@@ -116,19 +133,17 @@ export default function UserDetails({
           <Facts
             items={{
               Role: u.role,
-              Phone: u.phone,
-              Address: u.address,
+              Phone: u.phone || "—",
+              Address: u.address || "—",
               "Sign-in method": u.provider,
               Registered: displayDate(u.memberSince),
               Status: <Badge value={status} />,
               ...(u.block && { Reason: u.block.reason, Notes: u.block.notes }),
             }}
           />
-          {u.role !== "Admin" && (
+          {u.role === "Turf Owner" && (
             <>
-              <h2>
-                {u.role === "Player" ? "Player activity" : "Business activity"}
-              </h2>
+              <h2>Business activity</h2>
               <Facts items={u.stats} />
             </>
           )}

@@ -14,11 +14,11 @@ const unique = (items: string[]) => [...new Set(items)].sort();
 
 export function report(
   data: Data,
-  view: View,
+  view: Extract<View, "bookings" | "payments">,
   p: URLSearchParams,
   ownerPayments = false,
 ): Report {
-  const { accounts, courts, bookings, payments: transactions, current } = data;
+  const { bookings, payments: transactions, current } = data;
   const sort = p.get("sort");
   const q = p.get("q")?.trim().toLowerCase().replace(/^#/, "") || "";
 
@@ -32,58 +32,7 @@ export function report(
 
   let items: Row[], metrics: Report["metrics"], options: Report["options"];
 
-  if (view === "users") {
-    const blocked = accounts.filter((u) => u.block).length;
-    metrics = {
-      "Total users": accounts.length,
-      "Active users": accounts.length - blocked,
-      "Blocked users": blocked,
-      "Turf owners": accounts.filter((u) => u.role === "Turf Owner").length,
-    };
-    options = {
-      role: ["Player", "Turf Owner", "Admin"],
-      status: ["Active", "Blocked"],
-      sort: ["Newest first", "Oldest first"],
-    };
-    items = accounts.filter(
-      (u) =>
-        match("role", u.role) &&
-        match("status", u.block ? "Blocked" : "Active") &&
-        (search(u.name, u.email, u.phone) ||
-          search(u.phone.replace(/\s/g, ""))),
-    );
-
-    if (sort === "Oldest first") items.reverse();
-  } else if (view === "turfs") {
-    const count = (s: string) => courts.filter((t) => t.status === s).length;
-    metrics = {
-      "Total turfs": courts.length,
-      "Active turfs": count("Active"),
-      "Inactive turfs": count("Inactive"),
-      "Suspended turfs": count("Suspended"),
-    };
-    options = {
-      sport: unique(courts.map((t) => t.sport)),
-      location: unique(courts.flatMap((t) => [t.city, t.area])),
-      status: ["Active", "Inactive", "Suspended", "Draft"],
-      sort: ["Requests first", "Lowest price", "Highest price"],
-    };
-    items = courts
-      .filter(
-        (t) =>
-          match("sport", t.sport) &&
-          (match("location", t.city) || match("location", t.area)) &&
-          match("status", t.status) &&
-          search(t.name, t.owner.name),
-      )
-      .sort((a, b) =>
-        sort === "Lowest price"
-          ? a.price - b.price
-          : sort === "Highest price"
-            ? b.price - a.price
-            : 0,
-      );
-  } else if (view === "bookings") {
+  if (view === "bookings") {
     metrics = {
       "Total bookings": bookings.length,
       ...Object.fromEntries(

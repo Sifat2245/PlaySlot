@@ -63,7 +63,11 @@ export function useProfile() {
   return value;
 }
 
-export function Avatar({ profile }: { profile: PlayerProfile }) {
+export function Avatar({
+  profile,
+}: {
+  profile: { name: string; avatar?: string };
+}) {
   return (
     <span className="dash-avatar">
       {profile.avatar ? (

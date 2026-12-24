@@ -1,7 +1,5 @@
-import type { Account, Activity, Court, Member } from "@/types/admin";
+import type { Activity, Member } from "@/types/admin";
 import type { OwnerStore, RequestRow } from "@/types/owner";
-import { money } from "@/lib/player";
-import { bookingKey } from "@/lib/owner/time";
 
 export const captured = (b: Activity) =>
   ["Paid", "Refunded", "Refund pending"].includes(b.payment);
@@ -28,7 +26,7 @@ function activity(b: RequestRow, owner: Member): Activity {
   };
 }
 
-export function platformData(store: OwnerStore, now: string) {
+export function platformData(store: OwnerStore) {
   const { users, others, playerBookings } = store.platform;
   const member = (id: string) => users.find((u) => u.id === id)!;
 
@@ -81,67 +79,7 @@ export function platformData(store: OwnerStore, now: string) {
     ).values(),
   ].sort((a, b) => b.paidOn.localeCompare(a.paidOn));
 
-  const courts: Court[] = venues
-    .filter((t) => !t.deleted)
-    .map(({ photos, ...t }) => ({
-      ...t,
-      image: photos[0],
-      owner: ownerFor(t.id),
-      status: t.suspended
-        ? "Suspended"
-        : t.review === "activation" || t.draft
-          ? "Draft"
-          : t.active
-            ? "Active"
-            : "Inactive",
-      bookings: bookings.filter((b) => b.turfId === t.id).length,
-      volume: volume(payments.filter((b) => b.turfId === t.id)),
-    }))
-    .sort((a, b) => Number(!!b.review) - Number(!!a.review));
-
-  const accounts: Account[] = users
-    .map((u) => {
-      const owned = courts.filter((t) => t.owner.id === u.id);
-
-      const matches = (b: Activity) =>
-        u.role === "Turf Owner"
-          ? b.owner.id === u.id
-          : b.player.email === u.email;
-
-      const rows = bookings.filter(matches);
-
-      const net = sum(
-        payments.filter((b) => matches(b) && b.payment === "Paid"),
-      );
-
-      const stats: Account["stats"] = {};
-
-      if (u.role === "Player")
-        Object.assign(stats, {
-          "Total bookings": rows.length,
-          "Upcoming bookings": rows.filter(
-            (b) => b.status === "Approved" && bookingKey(b) > now,
-          ).length,
-          "Completed bookings": rows.filter((b) => b.status === "Completed")
-            .length,
-          "Total spent": money(net),
-        });
-
-      if (u.role === "Turf Owner")
-        Object.assign(stats, {
-          "Total turfs": owned.length,
-          "Active turfs": owned.filter((t) => t.active).length,
-          "Bookings received": rows.length,
-          "Total earnings": money(net),
-        });
-
-      return { ...u, stats };
-    })
-    .sort((a, b) => b.memberSince.localeCompare(a.memberSince));
-
   return {
-    accounts,
-    courts,
     bookings,
     payments,
     current: store.role,

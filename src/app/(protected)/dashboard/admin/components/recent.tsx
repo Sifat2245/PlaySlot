@@ -76,7 +76,7 @@ export default function Recent({ data: d }: { data: Analytics }) {
           </Link>
         ))}
       </Panel>
-      <Panel title="Top performing turfs" page="turfs">
+      <Panel title="Recently added turfs" page="turfs">
         {d.turfs.map((t) => (
           <Link
             key={t.id}
@@ -85,9 +85,9 @@ export default function Recent({ data: d }: { data: Analytics }) {
             <Image width={46} height={38} alt="" src={t.image} unoptimized />
             <span>
               {t.name}
-              <small>{t.bookings} bookings</small>
+              <small>{t.area}</small>
             </span>
-            <strong>{money(t.volume)}</strong>
+            <strong>{money(t.price)} / hr</strong>
           </Link>
         ))}
       </Panel>

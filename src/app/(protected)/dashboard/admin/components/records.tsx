@@ -2,7 +2,7 @@ import { Menu } from "@base-ui/react/menu";
 import { Ellipsis, Eye, Download } from "lucide-react";
 import Image from "next/image";
 import { money, displayDate } from "@/lib/player";
-import type { View, Row } from "@/types/admin";
+import type { View, Row, UserUpdate } from "@/types/admin";
 import { Badge } from "../../components/common";
 import { Avatar } from "../../components/dashboard-shell";
 
@@ -116,7 +116,7 @@ export default function Records({
   scope?: "admin" | "owner";
   view: View;
   current: string;
-  open: (r: Row, action?: string) => void;
+  open: (r: Row, action?: UserUpdate["action"]) => void;
 }) {
   const labels = headings[view];
 
